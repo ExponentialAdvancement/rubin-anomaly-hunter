@@ -552,5 +552,36 @@ def test_tns_draft_keep_filter_and_simbad_tap_fallback() -> None:
     assert hits == [{"main_id": "HD 12345", "otype": "Star", "ra": 10.0, "dec": -20.0, "sep_arcsec": 0.8}]
 
 
+def test_sync_tns_degrades_gracefully_on_http_403(tmp_path: Path):
+    import requests
+    from src.sync_tns import sync_tns_catalog
+
+    class _Resp403:
+        status_code = 403
+        headers: dict[str, str] = {}
+        content = b""
+
+        def raise_for_status(self):
+            raise requests.HTTPError("403 Client Error: Forbidden")
+
+    class _Sess403:
+        def head(self, url, headers=None, timeout=None):
+            return _Resp403()
+
+        def get(self, url, headers=None, timeout=None):
+            return _Resp403()
+
+    res = sync_tns_catalog(
+        cfg=load_config(),
+        tns_db_path=tmp_path / "tns_cache.db",
+        watch_db_path=tmp_path / "rubin_watch.db",
+        session=_Sess403(),
+    )
+    assert res["degraded"] is True
+    assert res["total_rows"] == 0
+    assert "403" in str(res["error"])
+
+
+
 
 

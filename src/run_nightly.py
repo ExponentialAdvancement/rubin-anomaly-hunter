@@ -81,10 +81,15 @@ def run_pipeline(
         sync_schemas(cfg, force=force_schema_sync, schemas_dir=s_dir, session=session)
         timings["schema_sync_s"] = round(time.monotonic() - t0, 2)
 
-        # 2. Zero-key TNS catalog sync into separate data/tns_cache.db
+        # 2. Zero-key TNS catalog sync into separate data/tns_cache.db (gracefully degrade on cloud 403/network errors)
         t0 = time.monotonic()
         if not skip_tns_sync:
-            sync_tns_catalog(cfg, tns_db_path=tns_db, watch_db_path=db, session=session)
+            try:
+                tns_res = sync_tns_catalog(cfg, tns_db_path=tns_db, watch_db_path=db, session=session)
+                if tns_res.get("degraded"):
+                    logger.warning("Proceeding with Fink live TNS resolver after TNS CSV sync degradation.")
+            except Exception as exc:
+                logger.warning("TNS catalog sync failed (%s); continuing with Fink live TNS resolver.", exc)
         else:
             logger.info("Skipping TNS sync (--skip-tns-sync).")
         timings["tns_sync_s"] = round(time.monotonic() - t0, 2)

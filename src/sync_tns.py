@@ -6,6 +6,7 @@ import csv
 import io
 import logging
 import math
+import os
 import sqlite3
 import sys
 import zipfile
@@ -191,13 +192,18 @@ def sync_tns_catalog(
     base_url = api_cfg["tns_base_url"].rstrip("/")
     timeout = int(api_cfg.get("timeout_seconds", 30))
     dl_timeout = int(api_cfg.get("tns_download_timeout_seconds", 120))
-    headers = {"User-Agent": api_cfg["tns_user_agent"]}
+    user_agent = os.environ.get("TNS_USER_AGENT") or api_cfg["tns_user_agent"]
+    headers = {"User-Agent": user_agent}
     sess = session or build_retry_session(
         max_retries=int(api_cfg.get("max_retries", 3)),
-        user_agent=api_cfg["tns_user_agent"],
+        user_agent=user_agent,
     )
 
     tns_conn = init_tns_cache_db(tns_db_path)
+    degraded_error: str | None = None
+    deltas_applied = 0
+    delta_rows_total = 0
+    base_lm: str | None = None
     try:
         meta_rows = {
             r["key"]: r["value"] for r in tns_conn.execute("SELECT key, value FROM tns_meta").fetchall()
@@ -205,54 +211,68 @@ def sync_tns_catalog(
         existing_count = int(tns_conn.execute("SELECT COUNT(*) FROM tns_index").fetchone()[0])
 
         base_zip_url = f"{base_url}/tns_public_objects.csv.zip"
-        head_resp = sess.head(base_zip_url, headers=headers, timeout=timeout)
-        base_lm = head_resp.headers.get("Last-Modified") if head_resp.status_code == 200 else None
+        try:
+            head_resp = sess.head(base_zip_url, headers=headers, timeout=timeout)
+            base_lm = head_resp.headers.get("Last-Modified") if head_resp.status_code == 200 else None
+        except requests.RequestException as exc:
+            logger.warning("TNS HEAD check failed (%s); attempting GET.", exc)
+            base_lm = None
 
         need_full = force_full or existing_count == 0 or (base_lm and base_lm != meta_rows.get("base_last_modified"))
         if need_full:
             logger.info("Downloading TNS public base archive (%s)...", base_zip_url)
-            resp = sess.get(base_zip_url, headers=headers, timeout=dl_timeout)
-            resp.raise_for_status()
-            loaded = load_tns_zip_into_db(tns_conn, resp.content, replace_all=True)
-            base_lm = resp.headers.get("Last-Modified") or base_lm
-            with tns_conn:
-                tns_conn.execute(
-                    "INSERT OR REPLACE INTO tns_meta (key, value) VALUES ('base_last_modified', ?)",
-                    (base_lm or "",),
+            try:
+                resp = sess.get(base_zip_url, headers=headers, timeout=dl_timeout)
+                resp.raise_for_status()
+                loaded = load_tns_zip_into_db(tns_conn, resp.content, replace_all=True)
+                base_lm = resp.headers.get("Last-Modified") or base_lm
+                with tns_conn:
+                    tns_conn.execute(
+                        "INSERT OR REPLACE INTO tns_meta (key, value) VALUES ('base_last_modified', ?)",
+                        (base_lm or "",),
+                    )
+                logger.info("Loaded %d objects from TNS base archive.", loaded)
+            except requests.RequestException as exc:
+                degraded_error = str(exc)
+                logger.warning(
+                    "TNS public CSV sync unavailable (%s); continuing with %d cached rows + Fink live TNS resolver.",
+                    degraded_error,
+                    existing_count,
                 )
-            logger.info("Loaded %d objects from TNS base archive.", loaded)
         else:
             logger.info("TNS base archive unchanged (%s, %d rows).", base_lm, existing_count)
 
-        base_dt = _parse_http_datetime(base_lm) or (datetime.now(timezone.utc) - timedelta(hours=24))
-        deltas_applied = 0
-        delta_rows_total = 0
-        for hour in range(24):
-            delta_url = f"{base_url}/tns_public_objects_{hour:02d}.csv.zip"
-            try:
-                d_head = sess.head(delta_url, headers=headers, timeout=timeout)
-            except requests.RequestException:
-                continue
-            if d_head.status_code != 200:
-                continue
-            d_lm = d_head.headers.get("Last-Modified")
-            d_dt = _parse_http_datetime(d_lm)
-            if d_dt is not None and d_dt < base_dt:
-                continue
-            prev_lm = meta_rows.get(f"delta_{hour:02d}_lm")
-            if prev_lm and d_lm and prev_lm == d_lm and not need_full:
-                continue
+        if degraded_error is None:
+            base_dt = _parse_http_datetime(base_lm) or (datetime.now(timezone.utc) - timedelta(hours=24))
+            for hour in range(24):
+                delta_url = f"{base_url}/tns_public_objects_{hour:02d}.csv.zip"
+                try:
+                    d_head = sess.head(delta_url, headers=headers, timeout=timeout)
+                except requests.RequestException:
+                    continue
+                if d_head.status_code != 200:
+                    continue
+                d_lm = d_head.headers.get("Last-Modified")
+                d_dt = _parse_http_datetime(d_lm)
+                if d_dt is not None and d_dt < base_dt:
+                    continue
+                prev_lm = meta_rows.get(f"delta_{hour:02d}_lm")
+                if prev_lm and d_lm and prev_lm == d_lm and not need_full:
+                    continue
 
-            d_resp = sess.get(delta_url, headers=headers, timeout=timeout)
-            if d_resp.status_code == 200 and d_resp.content:
-                n_delta = load_tns_zip_into_db(tns_conn, d_resp.content, replace_all=False)
-                deltas_applied += 1
-                delta_rows_total += n_delta
-                with tns_conn:
-                    tns_conn.execute(
-                        "INSERT OR REPLACE INTO tns_meta (key, value) VALUES (?, ?)",
-                        (f"delta_{hour:02d}_lm", d_lm or datetime.now(timezone.utc).isoformat()),
-                    )
+                try:
+                    d_resp = sess.get(delta_url, headers=headers, timeout=timeout)
+                except requests.RequestException:
+                    continue
+                if d_resp.status_code == 200 and d_resp.content:
+                    n_delta = load_tns_zip_into_db(tns_conn, d_resp.content, replace_all=False)
+                    deltas_applied += 1
+                    delta_rows_total += n_delta
+                    with tns_conn:
+                        tns_conn.execute(
+                            "INSERT OR REPLACE INTO tns_meta (key, value) VALUES (?, ?)",
+                            (f"delta_{hour:02d}_lm", d_lm or datetime.now(timezone.utc).isoformat()),
+                        )
 
         total_rows = int(tns_conn.execute("SELECT COUNT(*) FROM tns_index").fetchone()[0])
     finally:
@@ -264,12 +284,15 @@ def sync_tns_catalog(
     finally:
         watch_conn.close()
 
-    logger.info("TNS sync complete: %d total objects, %d hourly deltas (%d rows).", total_rows, deltas_applied, delta_rows_total)
+    if degraded_error is None:
+        logger.info("TNS sync complete: %d total objects, %d hourly deltas (%d rows).", total_rows, deltas_applied, delta_rows_total)
     return {
         "total_rows": total_rows,
         "deltas_applied": deltas_applied,
         "delta_rows_total": delta_rows_total,
         "base_last_modified": base_lm,
+        "degraded": degraded_error is not None,
+        "error": degraded_error,
     }
 
 
