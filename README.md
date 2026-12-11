@@ -40,3 +40,13 @@ uv run pytest -v
 `.github/workflows/nightly_rubin_watch.yml` runs daily at `10:30 UTC` (`04:30 AM CST`), caches heavy TNS/SSoFT caches (`data/tns_cache.db`, `data/ssoft_cache.csv`) via `actions/cache`, commits lightweight state (`data/rubin_watch.db`, `data/schemas/`, `reports/`) back to the repo, and deploys `reports/` (`index.html`) to GitHub Pages.
 
 To enable GitHub Pages: in your GitHub repository go to **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+
+## Citation
+
+If you use this software, please cite it via the **"Cite this repository"** button on GitHub (metadata in [`CITATION.cff`](CITATION.cff)) or the Zenodo DOI for the release you used.
+
+Data acknowledgement: alerts originate from the Vera C. Rubin Observatory Legacy Survey of Space and Time (LSST) and are distributed by the [Fink](https://fink-broker.org/) alert broker.
+
+## License
+
+Released under the [MIT License](LICENSE).

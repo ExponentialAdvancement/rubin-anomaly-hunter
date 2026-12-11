@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+type: software
+title: "rubin-anomaly-hunter: Automated Rubin Observatory (LSST) transient and Solar System anomaly screening pipeline"
+version: 1.0.0
+date-released: 2026-12-10
+license: MIT
+authors:
+  - given-names: Cameron
+    family-names: Cooper
+    affiliation: "Independent researcher"
+repository-code: "https://github.com/ExponentialAdvancement/rubin-anomaly-hunter"
+url: "https://exponentialadvancement.github.io/rubin-anomaly-hunter/"
+abstract: >-
+  A deterministic daily pipeline that screens public Vera C. Rubin Observatory
+  (LSST) alerts distributed by the Fink broker for extragalactic transients
+  (hostless, lensed-candidate, fast-blue and anomaly-scored events) and Solar
+  System anomalies (asteroid outbursts, phase-curve outliers and coma-like
+  extendedness). Candidates pass a hostile veto gate (Rubin pixel and injection
+  flags, subtraction dipoles, multi-night confirmation, Gaia DR3, VSX, GCVS,
+  SIMBAD, IMCCE SkyBoT and Transient Name Server cross-matching) before being
+  published to a daily HTML dashboard with a manual-only TNS draft table.
+keywords:
+  - Vera C. Rubin Observatory
+  - LSST
+  - Fink broker
+  - time-domain astronomy
+  - transients
+  - supernovae
+  - anomaly detection
+  - Solar System
+  - active asteroids
+  - Transient Name Server
+  - astronomy software

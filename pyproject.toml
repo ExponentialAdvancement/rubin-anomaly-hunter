@@ -1,8 +1,11 @@
 [project]
 name = "rubin-anomaly-hunter"
-version = "0.1.0"
+version = "1.0.0"
 description = "Automated daily Vera C. Rubin Observatory (LSST) transient and Solar System anomaly discovery pipeline powered by Fink's public LSST REST API"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Cameron Cooper" }]
 requires-python = ">=3.12"
 dependencies = [
     "requests>=2.32",
