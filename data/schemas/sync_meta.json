@@ -1,0 +1,48 @@
+{
+  "discovered_flags": {
+    "hard_pixel": [
+      "r:glint_trail",
+      "r:pixelFlags_bad",
+      "r:pixelFlags_crCenter",
+      "r:pixelFlags_interpolated",
+      "r:pixelFlags_interpolatedCenter",
+      "r:pixelFlags_nodataCenter",
+      "r:pixelFlags_offimage",
+      "r:pixelFlags_saturated",
+      "r:pixelFlags_saturatedCenter",
+      "r:pixelFlags_streak",
+      "r:pixelFlags_streakCenter",
+      "r:pixelFlags_suspectCenter",
+      "r:psfFlux_flag",
+      "r:psfFlux_flag_edge",
+      "r:psfFlux_flag_noGoodPixels",
+      "r:trail_flag",
+      "r:trail_flag_edge"
+    ],
+    "injected": [
+      "r:pixelFlags_injected",
+      "r:pixelFlags_injectedCenter",
+      "r:pixelFlags_injected_template",
+      "r:pixelFlags_injected_templateCenter"
+    ]
+  },
+  "endpoint_field_counts": {
+    "/api/v1/conesearch": 225,
+    "/api/v1/cutouts": 3,
+    "/api/v1/fp": 14,
+    "/api/v1/objects": 91,
+    "/api/v1/sources": 143,
+    "/api/v1/sso": 169,
+    "/api/v1/tags": 143
+  },
+  "fink_base_url": "https://api.lsst.fink-portal.org",
+  "synced_at_utc": "2026-12-11T00:05:06.908315+00:00",
+  "track_a_tags": [
+    "extragalactic_lt20mag_candidate",
+    "extragalactic_new_candidate",
+    "hostless_candidate",
+    "most_likely_sn",
+    "sn_near_galaxy_candidate"
+  ],
+  "track_b_tags": []
+}

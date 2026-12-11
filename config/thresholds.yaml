@@ -1,0 +1,117 @@
+# Central configuration and thresholds for rubin-anomaly-hunter.
+# No hardcoded thresholds in code; adjust tuning parameters here.
+
+api:
+  fink_base_url: "https://api.lsst.fink-portal.org"
+  tns_base_url: "https://www.wis-tns.org/sites/default/files/tns_public_objects"
+  tns_user_agent: 'tns_marker{"tns_id":0,"type":"guest","name":"Cameron Cooper"}'
+  skybot_url: "https://ssp.imcce.fr/webservices/skybot/api/conesearch.php"
+  desi_dr10_url: "https://www.legacysurvey.org/viewer/jpeg-cutout"
+  simbad_web_url: "https://simbad.cfa.harvard.edu/simbad/sim-coo"
+  simbad_tap_urls:
+    - "https://simbad.cfa.harvard.edu/simbad/sim-tap/sync"
+    - "https://simbad.idia.ac.za/simbad/sim-tap/sync"
+  timeout_seconds: 30
+  cutout_timeout_seconds: 12
+  cutout_max_retries: 1
+  external_timeout_seconds: 12
+  tns_download_timeout_seconds: 120
+  batch_size: 40
+  max_retries: 3
+  stage2_workers: 4
+  polite_sleep_seconds: 0.1
+
+discovery:
+  default_lookback_hours: 24
+  tags_limit_per_query: 5000
+  max_tag_bisect_depth: 3
+  track_a_tag_keywords:
+    - "extragalactic"
+    - "hostless"
+    - "anomaly"
+    - "unknown"
+    - "fast"
+    - "kilonova"
+    - "tde"
+    - "sn"
+  track_a_excluded_tags:
+    - "in_tns"
+    - "snia_in_tns"
+    - "mdwarf_flare"
+    - "faint_trails"
+  dedup_radius_arcsec: 3.0
+  max_track_b_sso_detail: 20
+  ssoft_recent_days: 30
+  ssoft_min_obs: 5
+  ssoft_min_rms_mag: 0.45
+  ssoft_min_chi2red: 50.0
+  ssoft_min_rms_with_chi2red: 0.30
+
+veto:
+  tns_match_radius_arcsec: 3.0
+  skybot_radius_arcsec: 30.0
+  min_clean_detections: 2
+  min_distinct_nights: 2
+  single_night_watch_min_snr: 25.0
+  gaia_parallax_snr_max: 3.0
+  legacydr8_pstar_veto: 0.95
+  min_reliability: 0.5
+  dipole_lobe_ratio_max: 0.65
+  dipole_neg_sigma_min: 4.0
+  dipole_max_separation_px: 4.0
+  fp_historical_days_before: 30.0
+  fp_hist_gt3sig_reject_count: 3
+  fp_hist_gt5sig_reject_count: 2
+  rebrightening_watch_delta_mag: 2.0
+  persistent_baseline_days: 90.0
+  persistent_min_nights: 15
+  persistent_cats_classes: [21, 22]
+  persistent_cats_min_days: 30.0
+  max_stage2_track_a: 30
+  max_visual_enrich_track_a: 20
+  max_visual_enrich_track_b: 8
+  simbad_tap_radius_arcsec: 3.0
+  simbad_reject_tokens:
+    - "*"
+    - "Star"
+    - "V*"
+    - "PM*"
+    - "EB*"
+    - "RR*"
+    - "LP*"
+    - "WD*"
+    - "CV*"
+    - "Nova"
+    - "Y*O"
+    - "AGN"
+    - "AG?"
+    - "QSO"
+    - "Sy1"
+    - "Sy2"
+    - "Seyfert"
+    - "BLL"
+    - "Blazar"
+    - "BZU"
+    - "LIN"
+
+track_b:
+  extendedness_coma_threshold: 0.5
+  min_snr: 10.0
+  outburst_jump_mag: 0.75
+  phase_residual_rms_mag: 0.45
+  trailing_margin_arcsec: 1.5
+  assumed_psf_fwhm_arcsec: 0.9
+
+delta_wakeup:
+  min_mag_delta: 0.5
+
+agent_circuit_breakers:
+  deterministic_only_default: true
+  max_agent_candidates: 8
+  llm_max_retries: 0
+
+reporting:
+  max_track_a_cards: 15
+  max_track_b_cards: 8
+  dpi: 130
+  desi_min_std: 1.5

@@ -1,0 +1,318 @@
+{
+  "G_g": {
+    "description": "G phase parameter for the LSST filter band g",
+    "type": "double"
+  },
+  "G_i": {
+    "description": "G phase parameter for the LSST filter band i",
+    "type": "double"
+  },
+  "G_r": {
+    "description": "G phase parameter for the LSST filter band r",
+    "type": "double"
+  },
+  "G_u": {
+    "description": "G phase parameter for the LSST filter band u",
+    "type": "double"
+  },
+  "G_y": {
+    "description": "G phase parameter for the LSST filter band y",
+    "type": "double"
+  },
+  "G_z": {
+    "description": "G phase parameter for the LSST filter band z",
+    "type": "double"
+  },
+  "H_g": {
+    "description": "Absolute magnitude for the LSST filter band g",
+    "type": "double"
+  },
+  "H_i": {
+    "description": "Absolute magnitude for the LSST filter band i",
+    "type": "double"
+  },
+  "H_r": {
+    "description": "Absolute magnitude for the LSST filter band r",
+    "type": "double"
+  },
+  "H_u": {
+    "description": "Absolute magnitude for the LSST filter band u",
+    "type": "double"
+  },
+  "H_y": {
+    "description": "Absolute magnitude for the LSST filter band y",
+    "type": "double"
+  },
+  "H_z": {
+    "description": "Absolute magnitude for the LSST filter band z",
+    "type": "double"
+  },
+  "chi2red": {
+    "description": "Reduced chi-square of the fit",
+    "type": "double"
+  },
+  "designation": {
+    "description": "Designation (name or number) of the object from MPC archive as given by LSST",
+    "type": "str"
+  },
+  "err_G_g": {
+    "description": "Uncertainty on the G phase parameter for the LSST filter band g",
+    "type": "double"
+  },
+  "err_G_i": {
+    "description": "Uncertainty on the G phase parameter for the LSST filter band i",
+    "type": "double"
+  },
+  "err_G_r": {
+    "description": "Uncertainty on the G phase parameter for the LSST filter band r",
+    "type": "double"
+  },
+  "err_G_u": {
+    "description": "Uncertainty on the G phase parameter for the LSST filter band u",
+    "type": "double"
+  },
+  "err_G_y": {
+    "description": "Uncertainty on the G phase parameter for the LSST filter band y",
+    "type": "double"
+  },
+  "err_G_z": {
+    "description": "Uncertainty on the G phase parameter for the LSST filter band z",
+    "type": "double"
+  },
+  "err_H_g": {
+    "description": "Uncertainty on the absolute magnitude for the LSST filter band g",
+    "type": "double"
+  },
+  "err_H_i": {
+    "description": "Uncertainty on the absolute magnitude for the LSST filter band i",
+    "type": "double"
+  },
+  "err_H_r": {
+    "description": "Uncertainty on the absolute magnitude for the LSST filter band r",
+    "type": "double"
+  },
+  "err_H_u": {
+    "description": "Uncertainty on the absolute magnitude for the LSST filter band u",
+    "type": "double"
+  },
+  "err_H_y": {
+    "description": "Uncertainty on the absolute magnitude for the LSST filter band y",
+    "type": "double"
+  },
+  "err_H_z": {
+    "description": "Uncertainty on the absolute magnitude for the LSST filter band z",
+    "type": "double"
+  },
+  "fit": {
+    "description": "Code to assess the quality of the fit: 0: success, 1: bad_vals, 2: MiriadeFail, 3: RunTimError, 4: LinalgError",
+    "type": "int"
+  },
+  "flag": {
+    "description": "TBD",
+    "type": "int"
+  },
+  "kurt_astrometry": {
+    "description": "Astrometry: kurtosis of the angular separation between observations and ephemerides",
+    "type": "double"
+  },
+  "last_jd": {
+    "description": "Julian Date for the last detection in Fink, in UTC",
+    "type": "double"
+  },
+  "max_phase": {
+    "description": "Maximum phase angle of the observations used to compute the phase function, in degree",
+    "type": "double"
+  },
+  "max_phase_g": {
+    "description": "Maximum phase angle of the observations used to compute the phase function for the LSST filter band g",
+    "type": "double"
+  },
+  "max_phase_i": {
+    "description": "Maximum phase angle of the observations used to compute the phase function for the LSST filter band i",
+    "type": "double"
+  },
+  "max_phase_r": {
+    "description": "Maximum phase angle of the observations used to compute the phase function for the LSST filter band r",
+    "type": "double"
+  },
+  "max_phase_u": {
+    "description": "Maximum phase angle of the observations used to compute the phase function for the LSST filter band u",
+    "type": "double"
+  },
+  "max_phase_y": {
+    "description": "Maximum phase angle of the observations used to compute the phase function for the LSST filter band y",
+    "type": "double"
+  },
+  "max_phase_z": {
+    "description": "Maximum phase angle of the observations used to compute the phase function for the LSST filter band z",
+    "type": "double"
+  },
+  "mean_astrometry": {
+    "description": "Astrometry: mean of the angular separation between observations and ephemerides, in arcsecond",
+    "type": "double"
+  },
+  "median_error_phot": {
+    "description": "Median of the 1-sigma uncertainty on the measurements, in magnitude",
+    "type": "double"
+  },
+  "median_error_phot_g": {
+    "description": "Median of the 1-sigma uncertainty on the measurements for the LSST filter band g",
+    "type": "double"
+  },
+  "median_error_phot_i": {
+    "description": "Median of the 1-sigma uncertainty on the measurements for the LSST filter band i",
+    "type": "double"
+  },
+  "median_error_phot_r": {
+    "description": "Median of the 1-sigma uncertainty on the measurements for the LSST filter band r",
+    "type": "double"
+  },
+  "median_error_phot_u": {
+    "description": "Median of the 1-sigma uncertainty on the measurements for the LSST filter band u",
+    "type": "double"
+  },
+  "median_error_phot_y": {
+    "description": "Median of the 1-sigma uncertainty on the measurements for the LSST filter band y",
+    "type": "double"
+  },
+  "median_error_phot_z": {
+    "description": "Median of the 1-sigma uncertainty on the measurements for the LSST filter band z",
+    "type": "double"
+  },
+  "min_phase": {
+    "description": "Minimum phase angle of the observations used to compute the phase function, in degree",
+    "type": "double"
+  },
+  "min_phase_g": {
+    "description": "Minimum phase angle of the observations used to compute the phase function for the LSST filter band g",
+    "type": "double"
+  },
+  "min_phase_i": {
+    "description": "Minimum phase angle of the observations used to compute the phase function for the LSST filter band i",
+    "type": "double"
+  },
+  "min_phase_r": {
+    "description": "Minimum phase angle of the observations used to compute the phase function for the LSST filter band r",
+    "type": "double"
+  },
+  "min_phase_u": {
+    "description": "Minimum phase angle of the observations used to compute the phase function for the LSST filter band u",
+    "type": "double"
+  },
+  "min_phase_y": {
+    "description": "Minimum phase angle of the observations used to compute the phase function for the LSST filter band y",
+    "type": "double"
+  },
+  "min_phase_z": {
+    "description": "Minimum phase angle of the observations used to compute the phase function for the LSST filter band z",
+    "type": "double"
+  },
+  "n_days": {
+    "description": "Number of days between the first and the last observations in Fink",
+    "type": "int"
+  },
+  "n_days_g": {
+    "description": "Number of days between the first and the last observations in Fink for the LSST filter band g",
+    "type": "double"
+  },
+  "n_days_i": {
+    "description": "Number of days between the first and the last observations in Fink for the LSST filter band i",
+    "type": "double"
+  },
+  "n_days_r": {
+    "description": "Number of days between the first and the last observations in Fink for the LSST filter band r",
+    "type": "double"
+  },
+  "n_days_u": {
+    "description": "Number of days between the first and the last observations in Fink for the LSST filter band u",
+    "type": "double"
+  },
+  "n_days_y": {
+    "description": "Number of days between the first and the last observations in Fink for the LSST filter band y",
+    "type": "double"
+  },
+  "n_days_z": {
+    "description": "Number of days between the first and the last observations in Fink for the LSST filter band z",
+    "type": "double"
+  },
+  "n_obs": {
+    "description": "Number of observations in Fink",
+    "type": "int"
+  },
+  "n_obs_g": {
+    "description": "Number of observations for the LSST filter band g",
+    "type": "double"
+  },
+  "n_obs_i": {
+    "description": "Number of observations for the LSST filter band i",
+    "type": "double"
+  },
+  "n_obs_r": {
+    "description": "Number of observations for the LSST filter band r",
+    "type": "double"
+  },
+  "n_obs_u": {
+    "description": "Number of observations for the LSST filter band u",
+    "type": "double"
+  },
+  "n_obs_y": {
+    "description": "Number of observations for the LSST filter band y",
+    "type": "double"
+  },
+  "n_obs_z": {
+    "description": "Number of observations for the LSST filter band z",
+    "type": "double"
+  },
+  "rms": {
+    "description": "RMS of the fit, in magnitude",
+    "type": "double"
+  },
+  "rms_g": {
+    "description": "RMS of the fit for the LSST filter band g",
+    "type": "double"
+  },
+  "rms_i": {
+    "description": "RMS of the fit for the LSST filter band i",
+    "type": "double"
+  },
+  "rms_r": {
+    "description": "RMS of the fit for the LSST filter band r",
+    "type": "double"
+  },
+  "rms_u": {
+    "description": "RMS of the fit for the LSST filter band u",
+    "type": "double"
+  },
+  "rms_y": {
+    "description": "RMS of the fit for the LSST filter band y",
+    "type": "double"
+  },
+  "rms_z": {
+    "description": "RMS of the fit for the LSST filter band z",
+    "type": "double"
+  },
+  "skew_astrometry": {
+    "description": "Astrometry: skewness of the angular separation between observations and ephemerides",
+    "type": "double"
+  },
+  "sso_name": {
+    "description": "Official name or provisional designation of the SSO",
+    "type": "str"
+  },
+  "sso_number": {
+    "description": "IAU number of the SSO",
+    "type": "int"
+  },
+  "status": {
+    "description": "Code for quality `status` (least square convergence): -2: failure, -1 : improper input parameters status returned from MINPACK, 0 : the maximum number of function evaluations is exceeded, 1 : gtol termination condition is satisfied, 2 : ftol termination condition is satisfied, 3 : xtol termination condition is satisfied, 4 : Both ftol and xtol termination conditions are satisfied.",
+    "type": "int"
+  },
+  "std_astrometry": {
+    "description": "Astrometry: standard deviation of the angular separation between observations and ephemerides, in arcsecond",
+    "type": "double"
+  },
+  "version": {
+    "description": "Version of the SSOFT YYYY.MM",
+    "type": "str"
+  }
+}

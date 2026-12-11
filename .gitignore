@@ -1,0 +1,18 @@
+# Python / uv environment
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Runtime logs and temporary files
+logs/
+*.tmp
+
+# Heavy caches & transient agent bundles (never bloat Git!)
+data/tns_cache.db
+data/tns_cache.db-*
+data/ssoft_cache.csv
+data/agent_bundles/
+data/rubin_watch.db-wal
+data/rubin_watch.db-shm

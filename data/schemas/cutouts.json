@@ -1,0 +1,25 @@
+{
+  "LSST original cutouts (b:)": {
+    "cutoutDifference": {
+      "doc": "TBD",
+      "type": [
+        "null",
+        "bytes"
+      ]
+    },
+    "cutoutScience": {
+      "doc": "TBD",
+      "type": [
+        "null",
+        "bytes"
+      ]
+    },
+    "cutoutTemplate": {
+      "doc": "TBD",
+      "type": [
+        "null",
+        "bytes"
+      ]
+    }
+  }
+}

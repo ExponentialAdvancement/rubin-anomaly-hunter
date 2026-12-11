@@ -1,0 +1,88 @@
+name: Nightly Rubin Anomaly Watch
+
+on:
+  schedule:
+    # 04:30 AM CST (10:30 UTC)
+    - cron: "30 10 * * *"
+  workflow_dispatch:
+    inputs:
+      lookback_hours:
+        description: "Alert lookback window in hours"
+        required: false
+        default: "24"
+        type: string
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "rubin-nightly-watch"
+  cancel-in-progress: false
+
+jobs:
+  run-pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install Python dependencies
+        run: uv sync --frozen || uv sync
+
+      - name: Restore heavy TNS & SSoFT caches (never committed to Git)
+        uses: actions/cache@v4
+        with:
+          path: |
+            data/tns_cache.db
+            data/ssoft_cache.csv
+          key: tns-ssoft-cache-${{ github.run_id }}
+          restore-keys: |
+            tns-ssoft-cache-
+
+      - name: Run deterministic Rubin anomaly pipeline (zero LLM calls)
+        run: |
+          HOURS="${{ inputs.lookback_hours || '24' }}"
+          uv run python src/run_nightly.py --deterministic-only --hours "${HOURS}"
+
+      - name: Commit lightweight DB, schemas, and HTML reports
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/rubin_watch.db data/schemas/ reports/
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore(nightly): update Rubin anomaly digest [skip ci]"
+            git push
+          fi
+
+  deploy-pages:
+    needs: run-pipeline
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout updated reports
+        uses: actions/checkout@v4
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload reports/ as GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: reports
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

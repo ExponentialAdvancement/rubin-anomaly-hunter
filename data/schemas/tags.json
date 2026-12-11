@@ -1,0 +1,66 @@
+{
+  "extragalactic_lt20mag_candidate": {
+    "API support": true,
+    "description": "Select alerts that are rising, bright (mag < 20), and extragalactic candidates"
+  },
+  "extragalactic_new_candidate": {
+    "API support": true,
+    "description": "Select LSST alerts new (< 5days first apparition), bright (mag < 24), potentially extragalactic with a fading or rising rate passing the cuts"
+  },
+  "extragalactic_svom": {
+    "API support": false,
+    "description": "Select LSST alerts new (< 5days first apparition), bright (mag < 24), potentially extragalactic"
+  },
+  "faint_trails": {
+    "API support": true,
+    "description": "Select faint trails measuring more than 2 arcsec (mag between 18-21)"
+  },
+  "fast_transient_gvom": {
+    "API support": false,
+    "description": "\nSelect LSST alerts that are:\n- new (< 5days first apparition)\n- bright (mag < 21)\n- potentially extragalactic\n- behaving like fast transient (magnitude rate < 0.3 mag/day)\n"
+  },
+  "fink_fat_sso_candidate": {
+    "API support": false,
+    "description": "Select alerts that are potential unknown solar system moving object for the Fink Asteroid Tracker (Fink-FAT)"
+  },
+  "hostless_candidate": {
+    "API support": true,
+    "description": "Select LSST alerts that are hostless according to ELEPHANT. See https://arxiv.org/abs/2404.18165."
+  },
+  "in_simbad": {
+    "API support": false,
+    "description": "Select alerts with a known counterpart in SIMBAD at the time of emission by Rubin"
+  },
+  "in_tns": {
+    "API support": true,
+    "description": "Select alerts with a known counterpart in TNS (AT or confirmed) at the time of emission by Rubin"
+  },
+  "is_solar_system": {
+    "API support": false,
+    "description": "Select alerts with a known counterpart in the Minor Planet Center at the time of emission by Rubin"
+  },
+  "mdwarf_flare": {
+    "API support": true,
+    "description": "Select alerts that are likely to be M dwarf flares, in bluer bands, and high airmass for DCR-based temperature inference"
+  },
+  "most_likely_sn": {
+    "API support": true,
+    "description": "Selects alerts that are likely to be SN, based on SuperNNova and CATS classifiers."
+  },
+  "remove_unlikely_transients": {
+    "API support": false,
+    "description": "Filters out alerts unlikely to be transients of interest to the DESC community."
+  },
+  "sn_near_galaxy_candidate": {
+    "API support": true,
+    "description": "Select alerts matching in catalogs to a galaxy and properties consistent with SNe"
+  },
+  "snia_in_tns": {
+    "API support": true,
+    "description": "Select alerts which have been spectroscopically confirmed as SN Ia in TNS."
+  },
+  "uniform_sample": {
+    "API support": false,
+    "description": "Select 1% of all live alerts in a uniformly random way"
+  }
+}

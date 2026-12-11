@@ -1,0 +1,23 @@
+[project]
+name = "rubin-anomaly-hunter"
+version = "0.1.0"
+description = "Automated daily Vera C. Rubin Observatory (LSST) transient and Solar System anomaly discovery pipeline powered by Fink's public LSST REST API"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "requests>=2.32",
+    "pyyaml>=6.0",
+    "numpy>=2.0",
+    "matplotlib>=3.9",
+    "pillow>=10.4",
+    "astropy>=6.1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
