@@ -36,7 +36,7 @@
     "/api/v1/tags": 143
   },
   "fink_base_url": "https://api.lsst.fink-portal.org",
-  "synced_at_utc": "2026-12-13T11:44:35.757894+00:00",
+  "synced_at_utc": "2026-12-14T12:14:18.796819+00:00",
   "track_a_tags": [
     "extragalactic_lt20mag_candidate",
     "extragalactic_new_candidate",
