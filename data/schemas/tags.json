@@ -1,4 +1,8 @@
 {
+  "early_snia_candidate": {
+    "API support": true,
+    "description": "Select alerts with a early SN Ia classifier score > 0.5 OR those with score above 0.5 and log10(ratio_flux) above 0.5. See https://arxiv.org/abs/2404.08798 for classifier algorithm."
+  },
   "extragalactic_lt20mag_candidate": {
     "API support": true,
     "description": "Select alerts that are rising, bright (mag < 20), and extragalactic candidates"
@@ -13,7 +17,7 @@
   },
   "faint_trails": {
     "API support": true,
-    "description": "Select faint trails measuring more than 2 arcsec (mag between 18-21)"
+    "description": "Select faint trails measuring more than 2 arcsec (mag between 18-21) with an elongated and continuous shape"
   },
   "fast_transient_gvom": {
     "API support": false,
