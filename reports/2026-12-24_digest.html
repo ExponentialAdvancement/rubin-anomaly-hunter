@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Rubin Anomaly Hunter — 2026-12-24</title>
+<style>
+  :root { color-scheme: dark; --bg:#0d1117; --card:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e; --accent:#58a6ff; --ok:#2ea043; --warn:#d29922; --bad:#f85149; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 18px; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.45; }
+  header, main, footer { max-width: 1280px; margin: 0 auto; }
+  .banners { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .pill { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: .03em; }
+  .pill-zero { background: #1f6feb33; color: #79c0ff; border: 1px solid #388bfd; }
+  .pill-tns { background: #f8514922; color: #ff7b72; border: 1px solid #f85149; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 14px 0; }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+  .kpi span { display: block; font-size: 12px; color: var(--muted); }
+  .kpi strong { font-size: 20px; }
+  h2 { margin-top: 26px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 16px; }
+  .card-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+  .card h3 { margin: 6px 0 4px; font-size: 17px; }
+  .coords, .subline, .meta { font-size: 12.5px; color: var(--muted); }
+  .links a { color: var(--accent); text-decoration: none; font-size: 13px; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 700; margin-right: 6px; }
+  .badge-new { background: #2ea04333; color: #56d364; border: 1px solid #2ea043; }
+  .badge-watch { background: #d2992233; color: #e3b341; border: 1px solid #d29922; }
+  .badge-bucket { background: #30363d; color: var(--text); }
+  .tag { display: inline-block; background: #21262d; border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; font-size: 11px; margin: 4px 4px 0 0; color: #c9d1d9; }
+  .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px; margin: 10px 0; }
+  .metrics-grid div { background: #0d1117; border: 1px solid #21262d; border-radius: 6px; padding: 6px 8px; }
+  .metrics-grid span { display: block; font-size: 11px; color: var(--muted); }
+  .plots-wrap { display: grid; grid-template-columns: 1.35fr 1fr; gap: 10px; margin-top: 10px; align-items: start; }
+  .plots-wrap img { width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--border); background: #0b0f17; }
+  @media (max-width: 900px) { .plots-wrap { grid-template-columns: 1fr; } }
+  .warn-box { background: #d2992222; border-left: 3px solid var(--warn); padding: 6px 10px; margin: 8px 0; font-size: 12.5px; color: #e3b341; }
+  .review-box { margin-top: 10px; padding: 8px 10px; border-radius: 6px; background: #0d1117; border: 1px solid var(--border); font-size: 13px; }
+  .contra { color: #ff7b72; font-weight: 700; margin-top: 4px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; background: var(--card); }
+  th, td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #21262d; }
+  button { background: #238636; color: #fff; border: none; padding: 7px 12px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+  button:hover { background: #2ea043; }
+  .empty { color: var(--muted); font-style: italic; }
+</style>
+</head>
+<body>
+<header>
+  <div class="banners">
+    <span class="pill pill-zero">AGENT-AUDITED RUN (8 SKEPTICS + ORCHESTRATOR)</span>
+    <span class="pill pill-tns">NO AUTOMATED TNS SUBMISSION — MANUAL HUMAN INSPECTION ONLY</span>
+  </div>
+  <h1>Vera C. Rubin (LSST) Anomaly Hunter — 2026-12-24</h1>
+  <div class="meta">
+    Run ID: <code>run_20261224T111731Z</code> · Lookback: 24.0h ·
+    Status: <strong>COMPLETED</strong> · TNS local cache: 217,639 objs (11 hourly deltas, synced 2026-12-24T11:17:48.019098+00:00)
+  </div>
+  <section class="kpis">
+    <div class="kpi"><span>Track A Raw Alerts</span><strong>0</strong></div>
+    <div class="kpi"><span>Track A Dedup Objects</span><strong>0</strong></div>
+    <div class="kpi"><span>Track A Survivors</span><strong>15</strong></div>
+    <div class="kpi"><span>Track B Raw SSOs</span><strong>100</strong></div>
+    <div class="kpi"><span>Track B Survivors</span><strong>8</strong></div>
+    <div class="kpi"><span>Hard Vetoed</span><strong>4</strong></div>
+  </section>
+</header>
+<main>
+  <h2>Track A — Extragalactic &amp; Unknown Transients</h2>
+  
+    <article class='card'>
+      <div class='card-head'>
+        <div>
+          <span class='badge badge-new'>NEW</span>
+          <span class='badge badge-bucket'>ORPHAN · 173.2</span>
+          <h3>A:171264337719590923</h3>
+          <div class='coords'>RA/Dec: 58.82866, -48.30688 (03:55:18.88 -48:18:24.76) · First: 2026-11-27T06:22:05Z · Last: 2026-12-15T03:45:18Z</div>
+          <div class='tags-row'><span class='tag'>most_likely_sn</span></div>
+        </div>
+        <div class='links'><a href='https://lsst.fink-portal.org/171264337719590923' target='_blank' rel='noopener'>Fink LSST</a> · <a href='https://www.legacysurvey.org/viewer?ra=58.828665&dec=-48.306877&layer=ls-dr10&zoom=15' target='_blank' rel='noopener'>DESI DR10</a> · <a href='https://aladin.cds.unistra.fr/AladinLite/?target=58.828665%20-48.306877&fov=0.05' target='_blank' rel='noopener'>Aladin</a> · <a href='https://www.wis-tns.org/search?ra=58.82866&decl=-48.30688&radius=10&coords_unit=arcsec' target='_blank' rel='noopener'>TNS</a> · <a href='https://simbad.cfa.harvard.edu/simbad/sim-coo?Coord=58.828665+-48.306877&Radius=15&Radius.unit=arcsec' target='_blank' rel='noopener'>SIMBAD</a></div>
+      </div>
+      
+      
+        <div class='metrics-grid'>
+          <div><span>Latest Mag</span><strong>22.73 (i)</strong></div>
+          <div><span>Peak Mag</span><strong>22.26</strong></div>
+          <div><span>Max SNR</span><strong>33.0</strong></div>
+          <div><span>Detections / Nights</span><strong>15 / 8</strong></div>
+          <div><span>Rate (mag/d)</span><strong>+0.02</strong></div>
+          <div><span>g − r</span><strong>+0.63</strong></div>
+          <div><span>CATS / SNN</span><strong>11 (1.00) / 0.81</strong></div>
+          <div><span>Dipole Ratio</span><strong>0.24</strong></div>
+        </div>
+        <div class='subline'><strong>Last Non-Det:</strong> None prior to discovery</div>
+        
+      <div class='plots-wrap'><img src='assets/2026-12-24/A_171264337719590923_panel.png' alt='Cutouts A:171264337719590923' loading='lazy'/><img src='assets/2026-12-24/A_171264337719590923_lc.png' alt='Lightcurve A:171264337719590923' loading='lazy'/></div>
+      <div class='review-box'><strong>orchestrator</strong> (Gemini 4 Neon XHigh): <span class='badge'>KEEP (0.90)</span> — Rank #1 confirmed cooling DESI-orphan supernova (RA 58.8287, Dec -48.3069): g fades ~1.0 mag (22.26 to 23.27) faster than i (22.30 to 22.73) across 6 nights / 12.1d; clean positive Difference PSF (neg/pos=0.48), blank DESI DR10 crosshair with faint Rubin-depth irregular host structure in Template. Verify pre-discovery limits prior to manual TNS reporting.</div><div class='review-box'><strong>skeptic_subagent</strong> (Hydrogen High): <span class='badge'>KEEP (0.88)</span> — Extralactic cooling supernova (or orphan SN-like transient) caught at/near peak (peak_mag_ab=22.2623 in g at MJD 61371.2684) and declining over 12.06 days across 12 clean detections on 6 distinct nights (MJD 61371.2658 to 61383.3233) in g, r, i, and z (max_snr=33.0, mag_rate_per_day=0.033, g_minus_r=0.483). Faster g-band fading (22.2623/22.3025 to 23.2701) compared to i-band (22.3014/22.3324 to 22.7318) shows blue-to-red cooling consistent with a supernova, supported by clf_cats_class=11 (0.9987342) and clf_snnSnVsOthers_score=0.8402364. Science and Difference cutouts show a clean positive PSF (pos_peak=150.9, neg_peak_abs=72.86, sky_sigma=28.06, lobe_ratio=0.483, neg_sigma=2.6, is_dipole=false, hard_pixel_flags=[], any_injected=false). DESI DR10 (39&quot;) shows blank sky at the crosshair with a bright galaxy ~7-8&quot; south and a fainter galaxy ~5-6&quot; northwest, while Template shows faint low-contrast clumps near the crosshair consistent with an uncataloged faint host below DESI depth; all external crossmatches are null (is_cataloged=false, is_sso=false) and historical activity is zero (hist_gt3sig_count=0, hist_gt5sig_count=0), though last_non_detection=null and lightcurve.png lacks a pre-discovery baseline prior to MJD 61371.27 (and nDiaSources_obj=15 vs 12 clean detections).</div>
+    </article>
+    
+    <article class='card'>
+      <div class='card-head'>
+        <div>
+          <span class='badge badge-new'>NEW</span>
+          <span class='badge badge-bucket'>ORPHAN · 168.6</span>
+          <h3>A:171194031202107458</h3>
+          <div class='coords'>RA/Dec: 149.39059, 2.64896 (09:57:33.74 +02:38:56.24) · First: 2026-11-11T08:02:47Z · Last: 2026-12-09T07:48:36Z</div>
+          <div class='tags-row'><span class='tag'>most_likely_sn</span></div>
+        </div>
+        <div class='links'><a href='https://lsst.fink-portal.org/171194031202107458' target='_blank' rel='noopener'>Fink LSST</a> · <a href='https://www.legacysurvey.org/viewer?ra=149.390588&dec=2.648957&layer=ls-dr10&zoom=15' target='_blank' rel='noopener'>DESI DR10</a> · <a href='https://aladin.cds.unistra.fr/AladinLite/?target=149.390588%202.648957&fov=0.05' target='_blank' rel='noopener'>Aladin</a> · <a href='https://www.wis-tns.org/search?ra=149.39059&decl=2.64896&radius=10&coords_unit=arcsec' target='_blank' rel='noopener'>TNS</a> · <a href='https://simbad.cfa.harvard.edu/simbad/sim-coo?Coord=149.390588++2.648957&Radius=15&Radius.unit=arcsec' target='_blank' rel='noopener'>SIMBAD</a></div>
+      </div>
+      
+      
+        <div class='metrics-grid'>
+          <div><span>Latest Mag</span><strong>23.23 (i)</strong></div>
+          <div><span>Peak Mag</span><strong>22.23</strong></div>
+          <div><span>Max SNR</span><strong>14.2</strong></div>
+          <div><span>Detections / Nights</span><strong>102 / 5</strong></div>
+          <div><span>Rate (mag/d)</span><strong>+0.04</strong></div>
+          <div><span>g − r</span><strong>—</strong></div>
+          <div><span>CATS / SNN</span><strong>11 (1.00) / 0.85</strong></div>
+          <div><span>Dipole Ratio</span><strong>0.45</strong></div>
+        </div>
+        <div class='subline'><strong>Last Non-Det:</strong> None prior to discovery</div>
+        
+      <div class='plots-wrap'><img src='assets/2026-12-24/A_171194031202107458_panel.png' alt='Cutouts A:171194031202107458' loading='lazy'/><img src='assets/2026-12-24/A_171194031202107458_lc.png' alt='Lightcurve A:171194031202107458' loading='lazy'/></div>
+      <div class='review-box'><strong>orchestrator</strong> (Gemini 4 Neon XHigh): <span class='badge'>KEEP (0.86)</span> — Rank #2 confirmed cooling COSMOS-DDF supernova (RA 149.3906, Dec +2.6490): 102 clean detections across 5 nights / 28.0d; i declines 22.23 to 23.23 while g drops from ~22.9 to &gt; 24.55 5-sigma forced-photometry limit; clean Difference PSF offset ~0.2-0.3 arcsec NW of faint Rubin Template host (blank in DESI DR10). Verify pre-discovery COSMOS baseline before manual TNS reporting.</div><div class='review-box'><strong>skeptic_subagent</strong> (Hydrogen High): <span class='badge'>KEEP (0.85)</span> — Likely cooling extragalactic supernova (clf_cats_class=11, clf_cats_score=0.99997926, clf_snnSnVsOthers_score=0.8492809) on a faint host galaxy visible in the Rubin Template ~1 px (0.2 arcsec) lower-right of the crosshair but below DESI DR10 RGB visibility (is_cataloged=false). Over 5 distinct nights from MJD 61355.33570445 to 61383.3258536796 (102/107 clean detections, max_snr=14.22, mag_rate_per_day=0.038), it fades from peak_mag_ab=22.2335 (i) to last_mag_ab=23.232 +/- 0.1033 (i, snr=10.136627, reliability=0.99452823), while g fades from ~22.9 mag (MJD 61355-61357) to forced-photometry non-detection (&gt; 24.55 mag 5-sigma limit at MJD 61382.3) as r/i/z remain ~22.5-23.6 mag. Caveats: last_non_detection is null (no pre-discovery baseline) and there is a 23-day gap between MJD 61357.3 and 61380.3.</div>
+    </article>
+    
+    <article class='card'>
+      <div class='card-head'>
+        <div>
+          <span class='badge badge-new'>NEW</span>
+          <span class='badge badge-bucket'>ORPHAN · 172.1</span>
+          <h3>A:171303966678712409</h3>
+          <div class='coords'>RA/Dec: 149.55372, 0.99987 (09:58:12.89 +00:59:59.53) · First: 2026-12-06T06:36:48Z · Last: 2026-12-15T07:12:56Z</div>
+          <div class='tags-row'><span class='tag'>most_likely_sn</span></div>
+        </div>
+        <div class='links'><a href='https://lsst.fink-portal.org/171303966678712409' target='_blank' rel='noopener'>Fink LSST</a> · <a href='https://www.legacysurvey.org/viewer?ra=149.553720&dec=0.999869&layer=ls-dr10&zoom=15' target='_blank' rel='noopener'>DESI DR10</a> · <a href='https://aladin.cds.unistra.fr/AladinLite/?target=149.553720%200.999869&fov=0.05' target='_blank' rel='noopener'>Aladin</a> · <a href='https://www.wis-tns.org/search?ra=149.55372&decl=0.99987&radius=10&coords_unit=arcsec' target='_blank' rel='noopener'>TNS</a> · <a href='https://simbad.cfa.harvard.edu/simbad/sim-coo?Coord=149.553720++0.999869&Radius=15&Radius.unit=arcsec' target='_blank' rel='noopener'>SIMBAD</a></div>
+      </div>
+      
+      
+        <div class='metrics-grid'>
+          <div><span>Latest Mag</span><strong>22.64 (i)</strong></div>
+          <div><span>Peak Mag</span><strong>22.05</strong></div>
+          <div><span>Max SNR</span><strong>28.4</strong></div>
+          <div><span>Detections / Nights</span><strong>227 / 5</strong></div>
+          <div><span>Rate (mag/d)</span><strong>+0.04</strong></div>
+          <div><span>g − r</span><strong>+1.06</strong></div>
+          <div><span>CATS / SNN</span><strong>11 (1.00) / 0.85</strong></div>
+          <div><span>Dipole Ratio</span><strong>0.47</strong></div>
+        </div>
+        <div class='subline'><strong>Last Non-Det:</strong> None prior to discovery</div>
+        
+      <div class='plots-wrap'><img src='assets/2026-12-24/A_171303966678712409_panel.png' alt='Cutouts A:171303966678712409' loading='lazy'/><img src='assets/2026-12-24/A_171303966678712409_lc.png' alt='Lightcurve A:171303966678712409' loading='lazy'/></div>
+      <div class='review-box'><strong>orchestrator</strong> (Gemini 4 Neon XHigh): <span class='badge'>WATCH (0.82)</span> — Rank #3 Watch: clean PSF difference residual (neg/pos=0.26) but bright co-located Template core and flat 3-night evolution cannot yet separate a plateau SN from uncataloged compact AGN or template-contaminated variable.</div><div class='review-box'><strong>skeptic_subagent</strong> (Hydrogen High): <span class='badge'>WATCH (0.82)</span> — Real PSF-like brightening (max_snr=28.38, n_clean_detections=121, pos_peak=68.68 vs neg_peak_abs=17.97, lobe_ratio=0.262, is_dipole=false, extendedness=0.0130-0.4193) co-located with a bright Rubin template point source and empty DESI DR10 sky; plausibly an uncataloged compact-host AGN/nuclear variable, a red transient already active in the template near plateau, or a moving/flaring red star.</div>
+    </article>
+    
+    <article class='card'>
+      <div class='card-head'>
+        <div>
+          <span class='badge badge-new'>NEW</span>
+          <span class='badge badge-bucket'>ORPHAN · 169.4</span>
+          <h3>A:171303966866407460</h3>
+          <div class='coords'>RA/Dec: 151.49999, 2.45580 (10:06:00.00 +02:27:20.89) · First: 2026-12-06T06:37:28Z · Last: 2026-12-15T07:10:07Z</div>
+          <div class='tags-row'><span class='tag'>most_likely_sn</span></div>
+        </div>
+        <div class='links'><a href='https://lsst.fink-portal.org/171303966866407460' target='_blank' rel='noopener'>Fink LSST</a> · <a href='https://www.legacysurvey.org/viewer?ra=151.499993&dec=2.455803&layer=ls-dr10&zoom=15' target='_blank' rel='noopener'>DESI DR10</a> · <a href='https://aladin.cds.unistra.fr/AladinLite/?target=151.499993%202.455803&fov=0.05' target='_blank' rel='noopener'>Aladin</a> · <a href='https://www.wis-tns.org/search?ra=151.49999&decl=2.45580&radius=10&coords_unit=arcsec' target='_blank' rel='noopener'>TNS</a> · <a href='https://simbad.cfa.harvard.edu/simbad/sim-coo?Coord=151.499993++2.455803&Radius=15&Radius.unit=arcsec' target='_blank' rel='noopener'>SIMBAD</a></div>
+      </div>
+      
+      
+        <div class='metrics-grid'>
+          <div><span>Latest Mag</span><strong>22.93 (i)</strong></div>
+          <div><span>Peak Mag</span><strong>22.41</strong></div>
+          <div><span>Max SNR</span><strong>17.9</strong></div>
+          <div><span>Detections / Nights</span><strong>97 / 5</strong></div>
+          <div><span>Rate (mag/d)</span><strong>+0.01</strong></div>
+          <div><span>g − r</span><strong>+1.65</strong></div>
+          <div><span>CATS / SNN</span><strong>11 (1.00) / 0.83</strong></div>
+          <div><span>Dipole Ratio</span><strong>0.78</strong></div>
+        </div>
+        <div class='subline'><strong>Last Non-Det:</strong> None prior to discovery</div>
+        
+      <div class='plots-wrap'><img src='assets/2026-12-24/A_171303966866407460_panel.png' alt='Cutouts A:171303966866407460' loading='lazy'/><img src='assets/2026-12-24/A_171303966866407460_lc.png' alt='Lightcurve A:171303966866407460' loading='lazy'/></div>
+      <div class='review-box'><strong>orchestrator</strong> (Gemini 4 Neon XHigh): <span class='badge'>WATCH (0.78)</span> — Rank #5 Watch: real clean multi-band source (64 clean detections over 3 nights) nuclear to faint compact orange source; hold for transient rise/decline.</div><div class='review-box'><strong>skeptic_subagent</strong> (Hydrogen High): <span class='badge'>WATCH (0.78)</span> — Real, clean multi-band astrophysical source (64/65 clean detections over 3 nights in g, i, r, z; peak_mag_ab=22.4074, max_snr=17.89, red g_minus_r=1.652) with a clean PSF difference residual (pos_peak=151.27, neg_peak_abs=52.78, neg_sigma=1.95, lobe_ratio=0.349, is_dipole=false) coincident with the core of a faint compact Template/DESI DR10 object; consistent with either a red/extinguished supernova near peak (clf_snnSnVsOthers_score=0.8127538, clf_cats_score=0.8361868) or an uncataloged nuclear AGN/QSO flare, but indistinguishable without pre-discovery baseline or longer lightcurve evolution.</div>
+    </article>
+    
+    <article class='card'>
+      <div class='card-head'>
+        <div>
+          <span class='badge badge-new'>NEW</span>
+          <span class='badge badge-bucket'>ORPHAN · 168.7</span>
+          <h3>A:171202835379126344</h3>
+          <div class='coords'>RA/Dec: 150.51283, 2.93099 (10:02:03.08 +02:55:51.55) · First: 2026-12-06T06:36:48Z · Last: 2026-12-15T07:12:56Z</div>
+          <div class='tags-row'><span class='tag'>most_likely_sn</span></div>
+        </div>
+        <div class='links'><a href='https://lsst.fink-portal.org/171202835379126344' target='_blank' rel='noopener'>Fink LSST</a> · <a href='https://www.legacysurvey.org/viewer?ra=150.512827&dec=2.930986&layer=ls-dr10&zoom=15' target='_blank' rel='noopener'>DESI DR10</a> · <a href='https://aladin.cds.unistra.fr/AladinLite/?target=150.512827%202.930986&fov=0.05' target='_blank' rel='noopener'>Aladin</a> · <a href='https://www.wis-tns.org/search?ra=150.51283&decl=2.93099&radius=10&coords_unit=arcsec' target='_blank' rel='noopener'>TNS</a> · <a href='https://simbad.cfa.harvard.edu/simbad/sim-coo?Coord=150.512827++2.930986&Radius=15&Radius.unit=arcsec' target='_blank' rel='noopener'>SIMBAD</a></div>
+      </div>
+      
+      
+        <div class='metrics-grid'>
+          <div><span>Latest Mag</span><strong>22.66 (i)</strong></div>
+          <div><span>Peak Mag</span><strong>22.44</strong></div>
+          <div><span>Max SNR</span><strong>14.9</strong></div>
+          <div><span>Detections / Nights</span><strong>188 / 5</strong></div>
+          <div><span>Rate (mag/d)</span><strong>-0.03</strong></div>
+          <div><span>g − r</span><strong>—</strong></div>
+          <div><span>CATS / SNN</span><strong>11 (1.00) / 0.84</strong></div>
+          <div><span>Dipole Ratio</span><strong>0.34</strong></div>
+        </div>
+        <div class='subline'><strong>Last Non-Det:</strong> None prior to discovery</div>
+        
+      <div class='plots-wrap'><img src='assets/2026-12-24/A_171202835379126344_panel.png' alt='Cutouts A:171202835379126344' loading='lazy'/><img src='assets/2026-12-24/A_171202835379126344_lc.png' alt='Lightcurve A:171202835379126344' loading='lazy'/></div>
+      <div class='review-box'><strong>orchestrator</strong> (Gemini 4 Neon XHigh): <span class='badge'>WATCH (0.78)</span> — Rank #4 Watch: genuine red multi-band source (110 clean detections over 3 nights, clean Difference PSF) requiring longer baseline to distinguish high-z SN near peak from faint nuclear variable.</div><div class='review-box'><strong>skeptic_subagent</strong> (Hydrogen High): <span class='badge'>WATCH (0.78)</span> — Genuine astrophysical source (110 clean detections across 3 nights, max_snr=14.9, clean unipolar Difference PSF with is_dipole=false and neg/pos=0.52, no Gaia/SIMBAD/Milliquas/VSX/TNS/Legacy DR8 match), consistent with either a red/high-z supernova near peak (clf_cats_class=11, clf_cats_score=0.9999393, clf_snnSnVsOthers_score=0.84124404) or variability of a faint source visible in the Rubin Template below DESI DR10 depth; requires longer temporal baseline and pre-discovery limits to distinguish.</div>
+    </article>
+    
+    <article class='card'>
+      <div class='card-head'>
+        <div>
+          <span class='badge badge-new'>NEW</span>
+          <span class='badge badge-bucket'>ORPHAN · 167.7</span>
+          <h3>A:171167616347930628</h3>
+          <div class='coords'>RA/Dec: 60.88157, -49.48431 (04:03:31.58 -49:29:03.50) · First: 2026-11-05T05:24:57Z · Last: 2026-12-09T07:31:16Z</div>
+          <div class='tags-row'><span class='tag'>most_likely_sn</span></div>
+        </div>
+        <div class='links'><a href='https://lsst.fink-portal.org/171167616347930628' target='_blank' rel='noopener'>Fink LSST</a> · <a href='https://www.legacysurvey.org/viewer?ra=60.881572&dec=-49.484307&layer=ls-dr10&zoom=15' target='_blank' rel='noopener'>DESI DR10</a> · <a href='https://aladin.cds.unistra.fr/AladinLite/?target=60.881572%20-49.484307&fov=0.05' target='_blank' rel='noopener'>Aladin</a> · <a href='https://www.wis-tns.org/search?ra=60.88157&decl=-49.48431&radius=10&coords_unit=arcsec' target='_blank' rel='noopener'>TNS</a> · <a href='https://simbad.cfa.harvard.edu/simbad/sim-coo?Coord=60.881572+-49.484307&Radius=15&Radius.unit=arcsec' target='_blank' rel='noopener'>SIMBAD</a></div>
+      </div>
+      
+      
+        <div class='metrics-grid'>
+          <div><span>Latest Mag</span><strong>23.85 (g)</strong></div>
+          <div><span>Peak Mag</span><strong>23.73</strong></div>
+          <div><span>Max SNR</span><strong>11.2</strong></div>
+          <div><span>Detections / Nights</span><strong>5 / 5</strong></div>
+          <div><span>Rate (mag/d)</span><strong>-0.01</strong></div>
+          <div><span>g − r</span><strong>+0.12</strong></div>
+          <div><span>CATS / SNN</span><strong>11 (0.99) / 0.84</strong></div>
+          <div><span>Dipole Ratio</span><strong>0.44</strong></div>
+        </div>
+        <div class='subline'><strong>Last Non-Det:</strong> None prior to discovery</div>
+        
+      <div class='plots-wrap'><img src='assets/2026-12-24/A_171167616347930628_panel.png' alt='Cutouts A:171167616347930628' loading='lazy'/><img src='assets/2026-12-24/A_171167616347930628_lc.png' alt='Lightcurve A:171167616347930628' loading='lazy'/></div>
+      <div class='review-box'><strong>orchestrator</strong> (Gemini 4 Neon XHigh): <span class='badge'>WATCH (0.72)</span> — Rank #6 Watch: faint slowly brightening source (~23.8 mag) over a faint smudge; hold for higher-SNR epochs and turnover.</div><div class='review-box'><strong>skeptic_subagent</strong> (Hydrogen High): <span class='badge'>WATCH (0.72)</span> — Slowly rising, faint (peak_mag_ab=23.7312 in r, g_minus_r=0.117) extragalactic transient—consistent with a slowly evolving or high-redshift supernova (clf_cats_class=11, clf_cats_score=0.9871634, clf_snnSnVsOthers_score=0.83643687) associated with a faint uncataloged host seen in the Template and DESI DR10 cutouts—requiring further follow-up to confirm transient decline and rule out a faint AGN.</div>
+    </article>
+    
+    <article class='card'>
+      <div class='card-head'>
+        <div>
+          <span class='badge badge-new'>NEW</span>
+          <span class='badge badge-bucket'>ORPHAN · 174.1</span>
+          <h3>A:171264337705435177</h3>
+          <div class='coords'>RA/Dec: 57.29242, -49.47836 (03:49:10.18 -49:28:42.11) · First: 2026-11-27T06:22:05Z · Last: 2026-12-15T03:45:18Z</div>
+          <div class='tags-row'><span class='tag'>most_likely_sn</span></div>
+        </div>
+        <div class='links'><a href='https://lsst.fink-portal.org/171264337705435177' target='_blank' rel='noopener'>Fink LSST</a> · <a href='https://www.legacysurvey.org/viewer?ra=57.292425&dec=-49.478364&layer=ls-dr10&zoom=15' target='_blank' rel='noopener'>DESI DR10</a> · <a href='https://aladin.cds.unistra.fr/AladinLite/?target=57.292425%20-49.478364&fov=0.05' target='_blank' rel='noopener'>Aladin</a> · <a href='https://www.wis-tns.org/search?ra=57.29242&decl=-49.47836&radius=10&coords_unit=arcsec' target='_blank' rel='noopener'>TNS</a> · <a href='https://simbad.cfa.harvard.edu/simbad/sim-coo?Coord=57.292425+-49.478364&Radius=15&Radius.unit=arcsec' target='_blank' rel='noopener'>SIMBAD</a></div>
+      </div>
+      
+      
+        <div class='metrics-grid'>
+          <div><span>Latest Mag</span><strong>22.03 (i)</strong></div>
+          <div><span>Peak Mag</span><strong>22.01</strong></div>
+          <div><span>Max SNR</span><strong>36.4</strong></div>
+          <div><span>Detections / Nights</span><strong>10 / 6</strong></div>
+          <div><span>Rate (mag/d)</span><strong>-0.05</strong></div>
+          <div><span>g − r</span><strong>+0.49</strong></div>
+          <div><span>CATS / SNN</span><strong>11 (1.00) / 0.82</strong></div>
+          <div><span>Dipole Ratio</span><strong>0.44</strong></div>
+        </div>
+        <div class='subline'><strong>Last Non-Det:</strong> None prior to discovery</div>
+        
+      <div class='plots-wrap'><img src='assets/2026-12-24/A_171264337705435177_panel.png' alt='Cutouts A:171264337705435177' loading='lazy'/><img src='assets/2026-12-24/A_171264337705435177_lc.png' alt='Lightcurve A:171264337705435177' loading='lazy'/></div>
+      
+    </article>
+    
+    <article class='card'>
+      <div class='card-head'>
+        <div>
+          <span class='badge badge-new'>NEW</span>
+          <span class='badge badge-bucket'>ORPHAN · 169.3</span>
+          <h3>A:171303965890183215</h3>
+          <div class='coords'>RA/Dec: 151.27073, 3.10423 (10:05:04.98 +03:06:15.22) · First: 2026-12-06T06:30:10Z · Last: 2026-12-15T07:12:56Z</div>
+          <div class='tags-row'><span class='tag'>most_likely_sn</span></div>
+        </div>
+        <div class='links'><a href='https://lsst.fink-portal.org/171303965890183215' target='_blank' rel='noopener'>Fink LSST</a> · <a href='https://www.legacysurvey.org/viewer?ra=151.270730&dec=3.104227&layer=ls-dr10&zoom=15' target='_blank' rel='noopener'>DESI DR10</a> · <a href='https://aladin.cds.unistra.fr/AladinLite/?target=151.270730%203.104227&fov=0.05' target='_blank' rel='noopener'>Aladin</a> · <a href='https://www.wis-tns.org/search?ra=151.27073&decl=3.10423&radius=10&coords_unit=arcsec' target='_blank' rel='noopener'>TNS</a> · <a href='https://simbad.cfa.harvard.edu/simbad/sim-coo?Coord=151.270730++3.104227&Radius=15&Radius.unit=arcsec' target='_blank' rel='noopener'>SIMBAD</a></div>
+      </div>
+      
+      
+        <div class='metrics-grid'>
+          <div><span>Latest Mag</span><strong>22.81 (i)</strong></div>
+          <div><span>Peak Mag</span><strong>22.39</strong></div>
+          <div><span>Max SNR</span><strong>17.3</strong></div>
+          <div><span>Detections / Nights</span><strong>172 / 5</strong></div>
+          <div><span>Rate (mag/d)</span><strong>+0.01</strong></div>
+          <div><span>g − r</span><strong>+0.90</strong></div>
+          <div><span>CATS / SNN</span><strong>11 (1.00) / 0.85</strong></div>
+          <div><span>Dipole Ratio</span><strong>0.73</strong></div>
+        </div>
+        <div class='subline'><strong>Last Non-Det:</strong> None prior to discovery</div>
+        
+      <div class='plots-wrap'><img src='assets/2026-12-24/A_171303965890183215_panel.png' alt='Cutouts A:171303965890183215' loading='lazy'/><img src='assets/2026-12-24/A_171303965890183215_lc.png' alt='Lightcurve A:171303965890183215' loading='lazy'/></div>
+      
+    </article>
+    
+    <article class='card'>
+      <div class='card-head'>
+        <div>
+          <span class='badge badge-new'>NEW</span>
+          <span class='badge badge-bucket'>ORPHAN · 169.3</span>
+          <h3>A:171273141578367005</h3>
+          <div class='coords'>RA/Dec: 35.19844, -4.03358 (02:20:47.63 -04:02:00.87) · First: 2026-12-01T02:39:24Z · Last: 2026-12-15T03:27:47Z</div>
+          <div class='tags-row'><span class='tag'>most_likely_sn</span></div>
+        </div>
+        <div class='links'><a href='https://lsst.fink-portal.org/171273141578367005' target='_blank' rel='noopener'>Fink LSST</a> · <a href='https://www.legacysurvey.org/viewer?ra=35.198438&dec=-4.033576&layer=ls-dr10&zoom=15' target='_blank' rel='noopener'>DESI DR10</a> · <a href='https://aladin.cds.unistra.fr/AladinLite/?target=35.198438%20-4.033576&fov=0.05' target='_blank' rel='noopener'>Aladin</a> · <a href='https://www.wis-tns.org/search?ra=35.19844&decl=-4.03358&radius=10&coords_unit=arcsec' target='_blank' rel='noopener'>TNS</a> · <a href='https://simbad.cfa.harvard.edu/simbad/sim-coo?Coord=35.198438+-4.033576&Radius=15&Radius.unit=arcsec' target='_blank' rel='noopener'>SIMBAD</a></div>
+      </div>
+      
+      
+        <div class='metrics-grid'>
+          <div><span>Latest Mag</span><strong>22.59 (i)</strong></div>
+          <div><span>Peak Mag</span><strong>22.26</strong></div>
+          <div><span>Max SNR</span><strong>13.5</strong></div>
+          <div><span>Detections / Nights</span><strong>5 / 4</strong></div>
+          <div><span>Rate (mag/d)</span><strong>-0.02</strong></div>
+          <div><span>g − r</span><strong>—</strong></div>
+          <div><span>CATS / SNN</span><strong>11 (0.99) / 0.84</strong></div>
+          <div><span>Dipole Ratio</span><strong>0.61</strong></div>
+        </div>
+        <div class='subline'><strong>Last Non-Det:</strong> 2026-11-30T02:34:36Z (z &gt; 21.34 [5σ] / 21.89 [3σ], SNR=0.77)</div>
+        
+      <div class='plots-wrap'><img src='assets/2026-12-24/A_171273141578367005_panel.png' alt='Cutouts A:171273141578367005' loading='lazy'/><img src='assets/2026-12-24/A_171273141578367005_lc.png' alt='Lightcurve A:171273141578367005' loading='lazy'/></div>
+      
+    </article>
+    
+    <article class='card'>
+      <div class='card-head'>
+        <div>
+          <span class='badge badge-new'>NEW</span>
+          <span class='badge badge-bucket'>ORPHAN · 168.6</span>
+          <h3>A:171303966716985429</h3>
+          <div class='coords'>RA/Dec: 151.02912, 2.92777 (10:04:06.99 +02:55:39.98) · First: 2026-12-06T06:36:48Z · Last: 2026-12-15T07:12:56Z</div>
+          <div class='tags-row'><span class='tag'>most_likely_sn</span></div>
+        </div>
+        <div class='links'><a href='https://lsst.fink-portal.org/171303966716985429' target='_blank' rel='noopener'>Fink LSST</a> · <a href='https://www.legacysurvey.org/viewer?ra=151.029122&dec=2.927771&layer=ls-dr10&zoom=15' target='_blank' rel='noopener'>DESI DR10</a> · <a href='https://aladin.cds.unistra.fr/AladinLite/?target=151.029122%202.927771&fov=0.05' target='_blank' rel='noopener'>Aladin</a> · <a href='https://www.wis-tns.org/search?ra=151.02912&decl=2.92777&radius=10&coords_unit=arcsec' target='_blank' rel='noopener'>TNS</a> · <a href='https://simbad.cfa.harvard.edu/simbad/sim-coo?Coord=151.029122++2.927771&Radius=15&Radius.unit=arcsec' target='_blank' rel='noopener'>SIMBAD</a></div>
+      </div>
+      
+      
+        <div class='metrics-grid'>
+          <div><span>Latest Mag</span><strong>23.16 (i)</strong></div>
+          <div><span>Peak Mag</span><strong>22.63</strong></div>
+          <div><span>Max SNR</span><strong>14.3</strong></div>
+          <div><span>Detections / Nights</span><strong>149 / 5</strong></div>
+          <div><span>Rate (mag/d)</span><strong>+0.02</strong></div>
+          <div><span>g − r</span><strong>+0.63</strong></div>
+          <div><span>CATS / SNN</span><strong>11 (1.00) / 0.85</strong></div>
+          <div><span>Dipole Ratio</span><strong>0.80</strong></div>
+        </div>
+        <div class='subline'><strong>Last Non-Det:</strong> None prior to discovery</div>
+        
+      <div class='plots-wrap'><img src='assets/2026-12-24/A_171303966716985429_panel.png' alt='Cutouts A:171303966716985429' loading='lazy'/><img src='assets/2026-12-24/A_171303966716985429_lc.png' alt='Lightcurve A:171303966716985429' loading='lazy'/></div>
+      
+    </article>
+    
+    <article class='card'>
+      <div class='card-head'>
+        <div>
+          <span class='badge badge-new'>NEW</span>
+          <span class='badge badge-bucket'>ORPHAN · 167.9</span>
+          <h3>A:171303966714363938</h3>
+          <div class='coords'>RA/Dec: 150.88699, 2.43842 (10:03:32.88 +02:26:18.33) · First: 2026-12-06T06:36:48Z · Last: 2026-12-15T07:12:56Z</div>
+          <div class='tags-row'><span class='tag'>most_likely_sn</span></div>
+        </div>
+        <div class='links'><a href='https://lsst.fink-portal.org/171303966714363938' target='_blank' rel='noopener'>Fink LSST</a> · <a href='https://www.legacysurvey.org/viewer?ra=150.886990&dec=2.438424&layer=ls-dr10&zoom=15' target='_blank' rel='noopener'>DESI DR10</a> · <a href='https://aladin.cds.unistra.fr/AladinLite/?target=150.886990%202.438424&fov=0.05' target='_blank' rel='noopener'>Aladin</a> · <a href='https://www.wis-tns.org/search?ra=150.88699&decl=2.43842&radius=10&coords_unit=arcsec' target='_blank' rel='noopener'>TNS</a> · <a href='https://simbad.cfa.harvard.edu/simbad/sim-coo?Coord=150.886990++2.438424&Radius=15&Radius.unit=arcsec' target='_blank' rel='noopener'>SIMBAD</a></div>
+      </div>
+      
+      
+        <div class='metrics-grid'>
+          <div><span>Latest Mag</span><strong>23.11 (i)</strong></div>
+          <div><span>Peak Mag</span><strong>22.67</strong></div>
+          <div><span>Max SNR</span><strong>11.7</strong></div>
+          <div><span>Detections / Nights</span><strong>148 / 5</strong></div>
+          <div><span>Rate (mag/d)</span><strong>-0.02</strong></div>
+          <div><span>g − r</span><strong>+0.68</strong></div>
+          <div><span>CATS / SNN</span><strong>11 (1.00) / 0.84</strong></div>
+          <div><span>Dipole Ratio</span><strong>0.61</strong></div>
+        </div>
+        <div class='subline'><strong>Last Non-Det:</strong> None prior to discovery</div>
+        
+      <div class='plots-wrap'><img src='assets/2026-12-24/A_171303966714363938_panel.png' alt='Cutouts A:171303966714363938' loading='lazy'/><img src='assets/2026-12-24/A_171303966714363938_lc.png' alt='Lightcurve A:171303966714363938' loading='lazy'/></div>
+      
+    </article>
+    
+    <article class='card'>
+      <div class='card-head'>
+        <div>
+          <span class='badge badge-new'>NEW</span>
+          <span class='badge badge-bucket'>FAST_BLUE · 167.4</span>
+          <h3>A:313752246053503008</h3>
+          <div class='coords'>RA/Dec: 10.92390, -43.58129 (00:43:41.74 -43:34:52.64) · First: 2025-11-22T01:24:46Z · Last: 2026-12-16T02:25:12Z</div>
+          <div class='tags-row'><span class='tag'>most_likely_sn</span></div>
+        </div>
+        <div class='links'><a href='https://lsst.fink-portal.org/313752246053503008' target='_blank' rel='noopener'>Fink LSST</a> · <a href='https://www.legacysurvey.org/viewer?ra=10.923905&dec=-43.581288&layer=ls-dr10&zoom=15' target='_blank' rel='noopener'>DESI DR10</a> · <a href='https://aladin.cds.unistra.fr/AladinLite/?target=10.923905%20-43.581288&fov=0.05' target='_blank' rel='noopener'>Aladin</a> · <a href='https://www.wis-tns.org/search?ra=10.92390&decl=-43.58129&radius=10&coords_unit=arcsec' target='_blank' rel='noopener'>TNS</a> · <a href='https://simbad.cfa.harvard.edu/simbad/sim-coo?Coord=10.923905+-43.581288&Radius=15&Radius.unit=arcsec' target='_blank' rel='noopener'>SIMBAD</a></div>
+      </div>
+      
+      
+        <div class='metrics-grid'>
+          <div><span>Latest Mag</span><strong>21.01 (r)</strong></div>
+          <div><span>Peak Mag</span><strong>20.94</strong></div>
+          <div><span>Max SNR</span><strong>50.4</strong></div>
+          <div><span>Detections / Nights</span><strong>11 / 7</strong></div>
+          <div><span>Rate (mag/d)</span><strong>-0.04</strong></div>
+          <div><span>g − r</span><strong>-0.06</strong></div>
+          <div><span>CATS / SNN</span><strong>11 (0.98) / 0.85</strong></div>
+          <div><span>Dipole Ratio</span><strong>0.32</strong></div>
+        </div>
+        <div class='subline'><strong>Last Non-Det:</strong> None prior to discovery</div>
+        
+      <div class='plots-wrap'><img src='assets/2026-12-24/A_313752246053503008_panel.png' alt='Cutouts A:313752246053503008' loading='lazy'/><img src='assets/2026-12-24/A_313752246053503008_lc.png' alt='Lightcurve A:313752246053503008' loading='lazy'/></div>
+      
+    </article>
+    
+    <article class='card'>
+      <div class='card-head'>
+        <div>
+          <span class='badge badge-new'>NEW</span>
+          <span class='badge badge-bucket'>FAST_BLUE · 161.9</span>
+          <h3>A:171268734419730494</h3>
+          <div class='coords'>RA/Dec: 8.89227, -43.63847 (00:35:34.14 -43:38:18.51) · First: 2026-11-28T01:23:08Z · Last: 2026-12-15T02:21:00Z</div>
+          <div class='tags-row'><span class='tag'>most_likely_sn</span></div>
+        </div>
+        <div class='links'><a href='https://lsst.fink-portal.org/171268734419730494' target='_blank' rel='noopener'>Fink LSST</a> · <a href='https://www.legacysurvey.org/viewer?ra=8.892269&dec=-43.638475&layer=ls-dr10&zoom=15' target='_blank' rel='noopener'>DESI DR10</a> · <a href='https://aladin.cds.unistra.fr/AladinLite/?target=8.892269%20-43.638475&fov=0.05' target='_blank' rel='noopener'>Aladin</a> · <a href='https://www.wis-tns.org/search?ra=8.89227&decl=-43.63847&radius=10&coords_unit=arcsec' target='_blank' rel='noopener'>TNS</a> · <a href='https://simbad.cfa.harvard.edu/simbad/sim-coo?Coord=8.892269+-43.638475&Radius=15&Radius.unit=arcsec' target='_blank' rel='noopener'>SIMBAD</a></div>
+      </div>
+      
+      
+        <div class='metrics-grid'>
+          <div><span>Latest Mag</span><strong>21.99 (g)</strong></div>
+          <div><span>Peak Mag</span><strong>21.99</strong></div>
+          <div><span>Max SNR</span><strong>27.9</strong></div>
+          <div><span>Detections / Nights</span><strong>13 / 6</strong></div>
+          <div><span>Rate (mag/d)</span><strong>-0.06</strong></div>
+          <div><span>g − r</span><strong>-0.29</strong></div>
+          <div><span>CATS / SNN</span><strong>11 (0.99) / 0.81</strong></div>
+          <div><span>Dipole Ratio</span><strong>0.15</strong></div>
+        </div>
+        <div class='subline'><strong>Last Non-Det:</strong> None prior to discovery</div>
+        
+      <div class='plots-wrap'><img src='assets/2026-12-24/A_171268734419730494_panel.png' alt='Cutouts A:171268734419730494' loading='lazy'/><img src='assets/2026-12-24/A_171268734419730494_lc.png' alt='Lightcurve A:171268734419730494' loading='lazy'/></div>
+      
+    </article>
+    
+    <article class='card'>
+      <div class='card-head'>
+        <div>
+          <span class='badge badge-new'>NEW</span>
+          <span class='badge badge-bucket'>FAST_BLUE · 161.1</span>
+          <h3>A:171193975617093682</h3>
+          <div class='coords'>RA/Dec: 11.67649, -44.40051 (00:46:42.36 -44:24:01.83) · First: 2026-11-11T02:24:18Z · Last: 2026-12-15T02:21:00Z</div>
+          <div class='tags-row'><span class='tag'>most_likely_sn</span></div>
+        </div>
+        <div class='links'><a href='https://lsst.fink-portal.org/171193975617093682' target='_blank' rel='noopener'>Fink LSST</a> · <a href='https://www.legacysurvey.org/viewer?ra=11.676487&dec=-44.400508&layer=ls-dr10&zoom=15' target='_blank' rel='noopener'>DESI DR10</a> · <a href='https://aladin.cds.unistra.fr/AladinLite/?target=11.676487%20-44.400508&fov=0.05' target='_blank' rel='noopener'>Aladin</a> · <a href='https://www.wis-tns.org/search?ra=11.67649&decl=-44.40051&radius=10&coords_unit=arcsec' target='_blank' rel='noopener'>TNS</a> · <a href='https://simbad.cfa.harvard.edu/simbad/sim-coo?Coord=11.676487+-44.400508&Radius=15&Radius.unit=arcsec' target='_blank' rel='noopener'>SIMBAD</a></div>
+      </div>
+      
+      
+        <div class='metrics-grid'>
+          <div><span>Latest Mag</span><strong>22.04 (g)</strong></div>
+          <div><span>Peak Mag</span><strong>22.04</strong></div>
+          <div><span>Max SNR</span><strong>25.1</strong></div>
+          <div><span>Detections / Nights</span><strong>7 / 5</strong></div>
+          <div><span>Rate (mag/d)</span><strong>-0.04</strong></div>
+          <div><span>g − r</span><strong>-0.13</strong></div>
+          <div><span>CATS / SNN</span><strong>11 (0.99) / 0.84</strong></div>
+          <div><span>Dipole Ratio</span><strong>0.21</strong></div>
+        </div>
+        <div class='subline'><strong>Last Non-Det:</strong> None prior to discovery</div>
+        
+      <div class='plots-wrap'><img src='assets/2026-12-24/A_171193975617093682_panel.png' alt='Cutouts A:171193975617093682' loading='lazy'/><img src='assets/2026-12-24/A_171193975617093682_lc.png' alt='Lightcurve A:171193975617093682' loading='lazy'/></div>
+      
+    </article>
+    
+    <article class='card'>
+      <div class='card-head'>
+        <div>
+          <span class='badge badge-new'>NEW</span>
+          <span class='badge badge-bucket'>ORPHAN · 160.5</span>
+          <h3>A:171277653945876518</h3>
+          <div class='coords'>RA/Dec: 60.02193, -48.29099 (04:00:05.26 -48:17:27.58) · First: 2026-12-08T03:42:02Z · Last: 2026-12-14T07:45:12Z</div>
+          <div class='tags-row'><span class='tag'>most_likely_sn</span></div>
+        </div>
+        <div class='links'><a href='https://lsst.fink-portal.org/171277653945876518' target='_blank' rel='noopener'>Fink LSST</a> · <a href='https://www.legacysurvey.org/viewer?ra=60.021934&dec=-48.290994&layer=ls-dr10&zoom=15' target='_blank' rel='noopener'>DESI DR10</a> · <a href='https://aladin.cds.unistra.fr/AladinLite/?target=60.021934%20-48.290994&fov=0.05' target='_blank' rel='noopener'>Aladin</a> · <a href='https://www.wis-tns.org/search?ra=60.02193&decl=-48.29099&radius=10&coords_unit=arcsec' target='_blank' rel='noopener'>TNS</a> · <a href='https://simbad.cfa.harvard.edu/simbad/sim-coo?Coord=60.021934+-48.290994&Radius=15&Radius.unit=arcsec' target='_blank' rel='noopener'>SIMBAD</a></div>
+      </div>
+      
+      
+        <div class='metrics-grid'>
+          <div><span>Latest Mag</span><strong>22.98 (r)</strong></div>
+          <div><span>Peak Mag</span><strong>22.79</strong></div>
+          <div><span>Max SNR</span><strong>15.1</strong></div>
+          <div><span>Detections / Nights</span><strong>3 / 3</strong></div>
+          <div><span>Rate (mag/d)</span><strong>-0.00</strong></div>
+          <div><span>g − r</span><strong>—</strong></div>
+          <div><span>CATS / SNN</span><strong>11 (0.97) / 0.82</strong></div>
+          <div><span>Dipole Ratio</span><strong>0.76</strong></div>
+        </div>
+        <div class='subline'><strong>Last Non-Det:</strong> None prior to discovery</div>
+        
+      <div class='plots-wrap'><img src='assets/2026-12-24/A_171277653945876518_panel.png' alt='Cutouts A:171277653945876518' loading='lazy'/><img src='assets/2026-12-24/A_171277653945876518_lc.png' alt='Lightcurve A:171277653945876518' loading='lazy'/></div>
+      
+    </article>
+    
+
+  <h2>Track B — Solar System Anomalies</h2>
+  
+    <article class='card'>
+      <div class='card-head'>
+        <div>
+          <span class='badge badge-new'>NEW</span>
+          <span class='badge badge-bucket'>OUTBURST+PHASE_RESID+COMA_EXTENDED · 96.5</span>
+          <h3>B:21163637482600526</h3>
+          <div class='coords'>RA/Dec: 336.50142, -3.25170 (22:26:00.34 -03:15:06.11) · First: 2026-06-26T09:35:21Z · Last: 2026-11-15T00:43:24Z</div>
+          <div class='tags-row'><span class='tag'>SSoFT_OUTLIER</span></div>
+        </div>
+        <div class='links'><a href='https://lsst.fink-portal.org/sso/2007%20VN238' target='_blank' rel='noopener'>Fink SSO</a> · <a href='https://minorplanetcenter.net/db_search/show_object?object_id=2007+VN238' target='_blank' rel='noopener'>MPC</a></div>
+      </div>
+      
+      
+        <div class='metrics-grid'>
+          <div><span>Designation</span><strong>2007 VN238</strong></div>
+          <div><span>Latest Mag</span><strong>22.77 (r)</strong></div>
+          <div><span>Outburst Δmag</span><strong>-1.46</strong></div>
+          <div><span>Phase RMS</span><strong>0.46</strong></div>
+          <div><span>Extendedness</span><strong>0.79</strong></div>
+          <div><span>Exp. Trail</span><strong>0.23&quot;</strong></div>
+          <div><span>SSoFT χ²red</span><strong>138.5</strong></div>
+          <div><span>Max SNR</span><strong>41.0</strong></div>
+        </div>
+        
+      <div class='plots-wrap'><img src='assets/2026-12-24/B_21163637482600526_panel.png' alt='Cutouts B:21163637482600526' loading='lazy'/><img src='assets/2026-12-24/B_21163637482600526_lc.png' alt='Lightcurve B:21163637482600526' loading='lazy'/></div>
+      
+    </article>
+    
+    <article class='card'>
+      <div class='card-head'>
+        <div>
+          <span class='badge badge-new'>NEW</span>
+          <span class='badge badge-bucket'>OUTBURST+PHASE_RESID · 93.8</span>
+          <h3>B:21163615939932231</h3>
+          <div class='coords'>RA/Dec: 338.45562, -10.96559 (22:33:49.35 -10:57:56.11) · First: 2026-06-20T09:58:14Z · Last: 2026-11-15T00:30:16Z</div>
+          <div class='tags-row'><span class='tag'>SSoFT_OUTLIER</span></div>
+        </div>
+        <div class='links'><a href='https://lsst.fink-portal.org/sso/2002%20RG120' target='_blank' rel='noopener'>Fink SSO</a> · <a href='https://minorplanetcenter.net/db_search/show_object?object_id=2002+RG120' target='_blank' rel='noopener'>MPC</a></div>
+      </div>
+      
+      
+        <div class='metrics-grid'>
+          <div><span>Designation</span><strong>2002 RG120</strong></div>
+          <div><span>Latest Mag</span><strong>21.98 (i)</strong></div>
+          <div><span>Outburst Δmag</span><strong>-1.47</strong></div>
+          <div><span>Phase RMS</span><strong>0.65</strong></div>
+          <div><span>Extendedness</span><strong>0.24</strong></div>
+          <div><span>Exp. Trail</span><strong>0.11&quot;</strong></div>
+          <div><span>SSoFT χ²red</span><strong>4948.6</strong></div>
+          <div><span>Max SNR</span><strong>135.0</strong></div>
+        </div>
+        
+      <div class='plots-wrap'><img src='assets/2026-12-24/B_21163615939932231_panel.png' alt='Cutouts B:21163615939932231' loading='lazy'/><img src='assets/2026-12-24/B_21163615939932231_lc.png' alt='Lightcurve B:21163615939932231' loading='lazy'/></div>
+      
+    </article>
+    
+    <article class='card'>
+      <div class='card-head'>
+        <div>
+          <span class='badge badge-new'>NEW</span>
+          <span class='badge badge-bucket'>OUTBURST+PHASE_RESID+COMA_EXTENDED · 92.7</span>
+          <h3>B:21164715215763530</h3>
+          <div class='coords'>RA/Dec: 343.00624, -1.68381 (22:52:01.50 -01:41:01.71) · First: 2026-06-27T09:35:08Z · Last: 2026-11-11T02:05:47Z</div>
+          <div class='tags-row'><span class='tag'>SSoFT_OUTLIER</span></div>
+        </div>
+        <div class='links'><a href='https://lsst.fink-portal.org/sso/2012%20DJ58' target='_blank' rel='noopener'>Fink SSO</a> · <a href='https://minorplanetcenter.net/db_search/show_object?object_id=2012+DJ58' target='_blank' rel='noopener'>MPC</a></div>
+      </div>
+      
+      
+        <div class='metrics-grid'>
+          <div><span>Designation</span><strong>2012 DJ58</strong></div>
+          <div><span>Latest Mag</span><strong>21.38 (i)</strong></div>
+          <div><span>Outburst Δmag</span><strong>-0.80</strong></div>
+          <div><span>Phase RMS</span><strong>0.57</strong></div>
+          <div><span>Extendedness</span><strong>0.92</strong></div>
+          <div><span>Exp. Trail</span><strong>0.12&quot;</strong></div>
+          <div><span>SSoFT χ²red</span><strong>561.4</strong></div>
+          <div><span>Max SNR</span><strong>55.6</strong></div>
+        </div>
+        
+      <div class='plots-wrap'><img src='assets/2026-12-24/B_21164715215763530_panel.png' alt='Cutouts B:21164715215763530' loading='lazy'/><img src='assets/2026-12-24/B_21164715215763530_lc.png' alt='Lightcurve B:21164715215763530' loading='lazy'/></div>
+      
+    </article>
+    
+    <article class='card'>
+      <div class='card-head'>
+        <div>
+          <span class='badge badge-new'>NEW</span>
+          <span class='badge badge-bucket'>OUTBURST+PHASE_RESID · 91.0</span>
+          <h3>B:21163616007107418</h3>
+          <div class='coords'>RA/Dec: 351.34739, -9.88921 (23:25:23.37 -09:53:21.17) · First: 2026-06-30T08:38:48Z · Last: 2026-11-11T01:57:27Z</div>
+          <div class='tags-row'><span class='tag'>SSoFT_OUTLIER</span></div>
+        </div>
+        <div class='links'><a href='https://lsst.fink-portal.org/sso/2002%20VZ133' target='_blank' rel='noopener'>Fink SSO</a> · <a href='https://minorplanetcenter.net/db_search/show_object?object_id=2002+VZ133' target='_blank' rel='noopener'>MPC</a></div>
+      </div>
+      
+      
+        <div class='metrics-grid'>
+          <div><span>Designation</span><strong>2002 VZ133</strong></div>
+          <div><span>Latest Mag</span><strong>19.50 (i)</strong></div>
+          <div><span>Outburst Δmag</span><strong>-1.38</strong></div>
+          <div><span>Phase RMS</span><strong>0.56</strong></div>
+          <div><span>Extendedness</span><strong>0.13</strong></div>
+          <div><span>Exp. Trail</span><strong>0.25&quot;</strong></div>
+          <div><span>SSoFT χ²red</span><strong>12322.2</strong></div>
+          <div><span>Max SNR</span><strong>217.8</strong></div>
+        </div>
+        
+      <div class='plots-wrap'><img src='assets/2026-12-24/B_21163616007107418_panel.png' alt='Cutouts B:21163616007107418' loading='lazy'/><img src='assets/2026-12-24/B_21163616007107418_lc.png' alt='Lightcurve B:21163616007107418' loading='lazy'/></div>
+      
+    </article>
+    
+    <article class='card'>
+      <div class='card-head'>
+        <div>
+          <span class='badge badge-new'>NEW</span>
+          <span class='badge badge-bucket'>OUTBURST+PHASE_RESID · 90.9</span>
+          <h3>B:22601918412173625</h3>
+          <div class='coords'>RA/Dec: 358.48227, 2.24460 (23:53:55.74 +02:14:40.54) · First: 2026-06-28T09:53:30Z · Last: 2026-11-12T01:04:06Z</div>
+          <div class='tags-row'><span class='tag'>SSoFT_OUTLIER</span></div>
+        </div>
+        <div class='links'><a href='https://lsst.fink-portal.org/sso/6319%20P-L' target='_blank' rel='noopener'>Fink SSO</a> · <a href='https://minorplanetcenter.net/db_search/show_object?object_id=6319+P-L' target='_blank' rel='noopener'>MPC</a></div>
+      </div>
+      
+      
+        <div class='metrics-grid'>
+          <div><span>Designation</span><strong>6319 P-L</strong></div>
+          <div><span>Latest Mag</span><strong>18.73 (i)</strong></div>
+          <div><span>Outburst Δmag</span><strong>-1.36</strong></div>
+          <div><span>Phase RMS</span><strong>0.56</strong></div>
+          <div><span>Extendedness</span><strong>0.26</strong></div>
+          <div><span>Exp. Trail</span><strong>0.00&quot;</strong></div>
+          <div><span>SSoFT χ²red</span><strong>60571.2</strong></div>
+          <div><span>Max SNR</span><strong>648.5</strong></div>
+        </div>
+        
+      <div class='plots-wrap'><img src='assets/2026-12-24/B_22601918412173625_panel.png' alt='Cutouts B:22601918412173625' loading='lazy'/><img src='assets/2026-12-24/B_22601918412173625_lc.png' alt='Lightcurve B:22601918412173625' loading='lazy'/></div>
+      
+    </article>
+    
+    <article class='card'>
+      <div class='card-head'>
+        <div>
+          <span class='badge badge-new'>NEW</span>
+          <span class='badge badge-bucket'>OUTBURST+PHASE_RESID+COMA_EXTENDED · 90.2</span>
+          <h3>B:21163620250433351</h3>
+          <div class='coords'>RA/Dec: 337.98610, -9.02809 (22:31:56.66 -09:01:41.13) · First: 2026-06-20T09:57:30Z · Last: 2026-11-15T00:44:49Z</div>
+          <div class='tags-row'><span class='tag'>SSoFT_OUTLIER</span></div>
+        </div>
+        <div class='links'><a href='https://lsst.fink-portal.org/sso/2003%20SG7' target='_blank' rel='noopener'>Fink SSO</a> · <a href='https://minorplanetcenter.net/db_search/show_object?object_id=2003+SG7' target='_blank' rel='noopener'>MPC</a></div>
+      </div>
+      
+      
+        <div class='metrics-grid'>
+          <div><span>Designation</span><strong>2003 SG7</strong></div>
+          <div><span>Latest Mag</span><strong>21.94 (r)</strong></div>
+          <div><span>Outburst Δmag</span><strong>-1.01</strong></div>
+          <div><span>Phase RMS</span><strong>0.55</strong></div>
+          <div><span>Extendedness</span><strong>0.89</strong></div>
+          <div><span>Exp. Trail</span><strong>0.26&quot;</strong></div>
+          <div><span>SSoFT χ²red</span><strong>856.7</strong></div>
+          <div><span>Max SNR</span><strong>30.4</strong></div>
+        </div>
+        
+      <div class='plots-wrap'><img src='assets/2026-12-24/B_21163620250433351_panel.png' alt='Cutouts B:21163620250433351' loading='lazy'/><img src='assets/2026-12-24/B_21163620250433351_lc.png' alt='Lightcurve B:21163620250433351' loading='lazy'/></div>
+      
+    </article>
+    
+    <article class='card'>
+      <div class='card-head'>
+        <div>
+          <span class='badge badge-new'>NEW</span>
+          <span class='badge badge-bucket'>OUTBURST+PHASE_RESID · 86.9</span>
+          <h3>B:21163646022726736</h3>
+          <div class='coords'>RA/Dec: 343.24496, -2.19070 (22:52:58.79 -02:11:26.52) · First: 2026-06-27T09:35:08Z · Last: 2026-11-15T00:36:16Z</div>
+          <div class='tags-row'><span class='tag'>SSoFT_OUTLIER</span></div>
+        </div>
+        <div class='links'><a href='https://lsst.fink-portal.org/sso/2009%20SP314' target='_blank' rel='noopener'>Fink SSO</a> · <a href='https://minorplanetcenter.net/db_search/show_object?object_id=2009+SP314' target='_blank' rel='noopener'>MPC</a></div>
+      </div>
+      
+      
+        <div class='metrics-grid'>
+          <div><span>Designation</span><strong>2009 SP314</strong></div>
+          <div><span>Latest Mag</span><strong>21.64 (r)</strong></div>
+          <div><span>Outburst Δmag</span><strong>-1.11</strong></div>
+          <div><span>Phase RMS</span><strong>0.55</strong></div>
+          <div><span>Extendedness</span><strong>0.40</strong></div>
+          <div><span>Exp. Trail</span><strong>0.17&quot;</strong></div>
+          <div><span>SSoFT χ²red</span><strong>1149.0</strong></div>
+          <div><span>Max SNR</span><strong>71.0</strong></div>
+        </div>
+        
+      <div class='plots-wrap'><img src='assets/2026-12-24/B_21163646022726736_panel.png' alt='Cutouts B:21163646022726736' loading='lazy'/><img src='assets/2026-12-24/B_21163646022726736_lc.png' alt='Lightcurve B:21163646022726736' loading='lazy'/></div>
+      
+    </article>
+    
+    <article class='card'>
+      <div class='card-head'>
+        <div>
+          <span class='badge badge-new'>NEW</span>
+          <span class='badge badge-bucket'>OUTBURST+PHASE_RESID+COMA_EXTENDED · 86.8</span>
+          <h3>B:21164736909882949</h3>
+          <div class='coords'>RA/Dec: 340.30421, -10.33256 (22:41:13.01 -10:19:57.21) · First: 2026-10-30T00:19:19Z · Last: 2026-11-12T01:21:40Z</div>
+          <div class='tags-row'><span class='tag'>SSoFT_OUTLIER</span></div>
+        </div>
+        <div class='links'><a href='https://lsst.fink-portal.org/sso/2017%20QE166' target='_blank' rel='noopener'>Fink SSO</a> · <a href='https://minorplanetcenter.net/db_search/show_object?object_id=2017+QE166' target='_blank' rel='noopener'>MPC</a></div>
+      </div>
+      
+      
+        <div class='metrics-grid'>
+          <div><span>Designation</span><strong>2017 QE166</strong></div>
+          <div><span>Latest Mag</span><strong>21.66 (i)</strong></div>
+          <div><span>Outburst Δmag</span><strong>-0.81</strong></div>
+          <div><span>Phase RMS</span><strong>0.56</strong></div>
+          <div><span>Extendedness</span><strong>0.59</strong></div>
+          <div><span>Exp. Trail</span><strong>0.15&quot;</strong></div>
+          <div><span>SSoFT χ²red</span><strong>1624.8</strong></div>
+          <div><span>Max SNR</span><strong>45.8</strong></div>
+        </div>
+        
+      <div class='plots-wrap'><img src='assets/2026-12-24/B_21164736909882949_panel.png' alt='Cutouts B:21164736909882949' loading='lazy'/><img src='assets/2026-12-24/B_21164736909882949_lc.png' alt='Lightcurve B:21164736909882949' loading='lazy'/></div>
+      
+    </article>
+    
+
+  <h2>Human-Review TNS Draft Table (Manual Inspection Only)</h2>
+  <p class="meta">Filtered strictly to <strong>KEEP-audited candidates only (2)</strong>; 13 WATCH/REJECT/unaudited candidates held back. Zero automated TNS POSTs exist.</p>
+  <button onclick="copyTnsTsv()">Copy TNS TSV</button>
+  <span id="copyStatus" class="meta" style="margin-left:8px;"></span>
+  <div style="overflow-x:auto;">
+    <table>
+      <thead>
+        <tr><th>Internal Name</th><th>RA (hms / deg)</th><th>Dec (dms / deg)</th><th>Discovery UTC</th><th>Mag ± Err (Band)</th><th>Last Non-Detection</th><th>Remarks</th></tr>
+      </thead>
+      <tbody><tr><td>LSST-AP-DO-171264337719590923</td><td>03:55:18.88 (58.828665)</td><td>-48:18:24.76 (-48.306877)</td><td>2026-11-27T06:22:05Z</td><td>22.332 ± 0.085 (i)</td><td>No prior Fink FP (TNS Archival info: Other — DESI DR10 + Rubin Template)</td><td>Fink LSST broker (most_likely_sn); clean_det=15, nights=8, max_SNR=33.0; last_flux=2950.5±276.4 nJy</td></tr><tr><td>LSST-AP-DO-171194031202107458</td><td>09:57:33.74 (149.390588)</td><td>+02:38:56.24 (2.648957)</td><td>2026-11-11T08:02:47Z</td><td>22.934 ± 0.111 (g)</td><td>No prior Fink FP (TNS Archival info: Other — DESI DR10 + Rubin Template)</td><td>Fink LSST broker (most_likely_sn); clean_det=102, nights=5, max_SNR=14.2; last_flux=1850.1±176.1 nJy</td></tr></tbody>
+    </table>
+  </div>
+
+  <h2>Hostile Veto Gate Audit Log</h2>
+  <table>
+    <thead><tr><th>Track</th><th>Veto Reason Code</th><th>Count</th></tr></thead>
+    <tbody><tr><td>Track B</td><td><code>NO_SSO_ANOMALY</code></td><td>4</td></tr></tbody>
+  </table>
+</main>
+<footer style="margin-top:24px; padding-top:12px; border-top:1px solid var(--border);">
+  <div class="meta">Archive: <a href='2026-12-23_digest.html'>2026-12-23_digest.html</a> · <a href='2026-12-18_digest.html'>2026-12-18_digest.html</a> · <a href='2026-12-16_digest.html'>2026-12-16_digest.html</a> · <a href='2026-12-15_digest.html'>2026-12-15_digest.html</a> · <a href='2026-12-14_digest.html'>2026-12-14_digest.html</a> · <a href='2026-12-13_digest.html'>2026-12-13_digest.html</a> · <a href='2026-12-12_digest.html'>2026-12-12_digest.html</a> · <a href='2026-12-11_digest.html'>2026-12-11_digest.html</a> · <a href='2026-12-10_digest.html'>2026-12-10_digest.html</a></div>
+</footer>
+<textarea id="tnsTsvData" style="position:absolute;left:-9999px;">LSST-AP-DO-171264337719590923	58.828665	-48.306877	2026-11-27T06:22:05Z	22.332	0.085	i	No prior Fink FP (TNS Archival info: Other — DESI DR10 + Rubin Template)	Fink LSST broker (most_likely_sn); clean_det=15, nights=8, max_SNR=33.0; last_flux=2950.5±276.4 nJy
+LSST-AP-DO-171194031202107458	149.390588	2.648957	2026-11-11T08:02:47Z	22.934	0.111	g	No prior Fink FP (TNS Archival info: Other — DESI DR10 + Rubin Template)	Fink LSST broker (most_likely_sn); clean_det=102, nights=5, max_SNR=14.2; last_flux=1850.1±176.1 nJy</textarea>
+<script>
+function copyTnsTsv() {
+  const el = document.getElementById('tnsTsvData');
+  navigator.clipboard.writeText(el.value).then(() => {
+    document.getElementById('copyStatus').textContent = 'Copied TSV to clipboard.';
+  });
+}
+</script>
+</body>
+</html>
